@@ -33,7 +33,8 @@ function inspect(){
   panel.replaceChildren()
   $('map').dataset.selected=e?.id||''
   if(!e){
-    panel.append(element('h2','No matching records'),element('p','Try a broader time window or reset the filters. A blank map does not establish that nothing happened.'))
+    const pending=refreshing && day>=today()-30*DAY
+    panel.append(element('h2',pending?'Checking recent observations…':'No matching records'),element('p',pending?'You can already explore the historical catalogue.':'Try a broader time window or reset the filters. A blank map does not establish that nothing happened.'))
     return
   }
   const over=element('div',types[e.kind].toUpperCase()+'   /   '+label(e))
@@ -155,7 +156,7 @@ $('clear').onclick=()=>{
   for(const box of $('kinds').querySelectorAll('input')){box.checked=true;enabled.add(box.value)}
   draw()
 }
-document.addEventListener('click',e=>{if(!$('layers').contains(e.target))$('layers').open=false})
+document.addEventListener('click',e=>{if(!e.target.closest('#tour-practice')&&!$('layers').contains(e.target))$('layers').open=false})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('layers').open=false})
 async function refresh(initial=false){
   if(refreshing)return
@@ -166,9 +167,13 @@ async function refresh(initial=false){
   historyError=!hist;historyRows=hist||historyRows
   latest=live.events
   const mode=live.errors.length===2?'offline':live.errors.length?'partial':'live'
-  all=[...latest,...historyRows]
+  // Prefer the instrumental catalogue where its rolling period overlaps the archive.
+  const recent=latest.filter(e=>e.source==='USGS')
+  const cutoff=recent.length?Math.min(...recent.map(e=>e.time)):Infinity
+  all=[...latest,...historyRows.filter(e=>e.time<cutoff)]
   if(follow){
-    day=mode==='offline'&&live.updated?Math.min(today(),floorDay(live.updated)):today()
+    if(initial&&mode==='offline'&&live.updated){day=Math.min(today(),floorDay(live.updated));follow=false}
+    else day=today()
   }
   let target
   if(initial&&requested){
@@ -196,6 +201,15 @@ $('timeline').addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'&&r.value===r.min){e.preventDefault();step(-1)}
 })
 // Keep navigation and the time controls available while remote feeds connect.
+refreshing=true
 draw()
+refreshing=false
 setupGuide()
+archive().then(rows=>{
+  if(refreshing && !all.length){
+    historyRows=rows
+    all=rows
+    draw()
+  }
+}).catch(()=>{})
 refresh(true)

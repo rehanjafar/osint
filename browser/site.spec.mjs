@@ -38,6 +38,10 @@ test('the guided tour follows the controls and remembers completion', async ({ p
   for (const id of ['map', 'results', 'inspector', 'layers', 'scale', 'timeline', 'live']) {
     await expect(page.locator('#tour-practice')).toHaveAttribute('aria-controls', id)
     if (id === 'live') await expect(page.locator('#tour-next')).toHaveText('Explore map')
+    if (id==='layers') {
+      await page.locator('#tour-practice').click()
+      await expect(page.locator('#layers')).toHaveJSProperty('open', true)
+    }
     await page.locator('#tour-next').click()
   }
   await expect(guide).toBeHidden()

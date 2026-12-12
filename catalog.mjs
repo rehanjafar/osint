@@ -23,7 +23,9 @@ let historical
 export function archive(){
   return historical??=fetch(new URL('./historical.gz',import.meta.url)).then(async r=>{
     if(!r.ok)throw Error('History unavailable')
-    const data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
+    const bytes=new Uint8Array(await r.arrayBuffer())
+    const body=new Blob([bytes]).stream()
+    const data=await new Response(bytes[0]===31 && bytes[1]===139?body.pipeThrough(new DecompressionStream('gzip')):body).json()
     return data.map(e=>({...e,kind:'earthquake'}))
   }).catch(err=>{historical=null;throw err})
 }

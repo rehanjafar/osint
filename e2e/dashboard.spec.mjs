@@ -8,7 +8,7 @@ const rows = '#list button'
 const markers = '#points .marker'
 
 test.beforeEach(async ({ page }, info) => {
-  await page.addInitScript(() => localStorage.setItem('faultline.tour.v1', 'done'))
+  await page.addInitScript(() => localStorage.setItem('seismicworld.tour.v1', 'done'))
   const requests = []
   page.on('response', response => {
     if (new URL(response.url()).pathname.endsWith('/api/events')) requests.push(response.status())
