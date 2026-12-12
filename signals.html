@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Natural hazards · Cross-source comparison</title>
+<style>
+:root {
+  color-scheme:dark;
+  --panel:#141a1e; --line:#2a343a; --muted:#a2b2ba; --mint:#75e8c8; --amber:#ffb376;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  background:#0d1114; color:#edf2f2;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body,h1,h2,h3,p {margin:0}
+main,nav {width:min(94%,1430px); margin:auto}
+header {background:#101518; border-bottom:1px solid var(--line)}
+nav,.intro,.tools,.legend,.line,.steps {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+nav {min-height:66px; font-size:13px}
+a {color:var(--mint); text-decoration:none}
+a:hover {text-decoration:underline}
+nav a:first-child {margin-right:auto; color:inherit}
+button,input,select {
+  font:inherit; font-size:13px; color:inherit; background:var(--panel);
+  border:1px solid var(--line); border-radius:7px; padding:8px 12px;
+}
+button,select {cursor:pointer}
+button:hover,select:hover {background:#202b30}
+:focus-visible {outline:2px solid var(--mint); outline-offset:2px}
+h1 {font-size:clamp(26px,2.4vw,36px); font-weight:550; letter-spacing:-1px}
+h2 {font-size:17px; font-weight:550; letter-spacing:-.4px}
+h3 {font-size:16px; letter-spacing:-.2px; font-weight:550; overflow-wrap:anywhere}
+p,#count,.legend,.meta {color:var(--muted); font-size:13px}
+.intro,.line {justify-content:space-between}
+.intro {margin:24px 0 20px}
+.panel {background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.tools {padding:12px; margin-bottom:16px}
+input {flex:1; min-width:180px; background:#0d1114}
+#filters {display:flex; gap:4px}
+#filters button {border-color:transparent; white-space:nowrap}
+#filters button[aria-pressed=true] {border-color:#385a56; background:#1b2e2b}
+#filters b {color:var(--mint); font-weight:550; margin-left:7px}
+#workspace {display:grid; grid-template-columns:minmax(0,1fr) minmax(340px,33%); gap:16px}
+#geo {display:flex; flex-direction:column}
+.map {display:grid; flex:1; align-items:center; background:radial-gradient(ellipse at 60% 40%,#15252e,#0d181f)}
+svg {display:block; width:100%}
+#points circle {cursor:pointer; stroke:#0e1e24; stroke-width:1.5}
+#points circle:hover {fill:white}
+.legend {padding:13px 18px; gap:18px; font-size:12px; border-top:1px solid var(--line)}
+.legend span::before {content:''; display:inline-block; background:var(--dot,#9fb4c2); border-radius:50%; width:9px; height:9px; margin-right:7px}
+.line {padding:14px 18px}
+.steps {gap:6px}
+.steps button {font-size:20px; line-height:1; width:32px; padding:5px}
+#detail section {padding:16px 18px; border-top:1px solid var(--line)}
+#detail small {display:block; color:var(--mint); font-size:12px; margin-bottom:6px}
+#detail section+section small {color:var(--amber)}
+#detail p {margin:6px 0; font-size:12px; font-family:var(--mono)}
+#detail a {font-size:12px; overflow-wrap:anywhere}
+#detail .metrics {display:flex; gap:22px; padding:12px 18px; border-top:1px solid var(--line); background:#101619}
+.metrics span {color:var(--muted); font-size:12px}
+.metrics b {display:block; color:white; font-size:20px; font-weight:500; font-variant-numeric:tabular-nums}
+#log {margin:16px 0}
+.row {
+  display:grid; grid-template-columns:minmax(180px,2fr) 1fr 1.1fr .8fr 1fr;
+  gap:12px; padding:12px 18px; border:0; border-top:1px solid var(--line);
+  border-radius:0; text-align:left; width:100%; font-size:13px; overflow-wrap:anywhere;
+}
+.labels {background:#101518; color:var(--muted); font-size:12px}
+.row[aria-pressed=true] {background:#1b2e2b; box-shadow:inset 3px 0 var(--mint)}
+.row:focus-visible {outline-offset:-3px}
+.row span:nth-child(n+3) {font-variant-numeric:tabular-nums}
+.hit {color:var(--mint)}
+#notice,#none {text-align:center; padding:42px 12px}
+#none button {margin-left:12px}
+footer {margin:20px 0 40px; color:var(--muted); font-size:12px}
+footer p {margin-bottom:12px; max-width:105ch}
+@media(max-width:900px) {
+  #workspace {grid-template-columns:1fr}
+  .row {grid-template-columns:minmax(140px,1.4fr) .9fr 1fr .7fr .9fr}
+}
+@media(max-width:700px) {
+  #filters {width:100%; justify-content:space-between}
+  #filters button {padding:8px 5px; font-size:12px}
+  #filters b {margin-left:4px}
+  .tools {gap:8px; padding:8px}
+  input,select {min-width:0; width:100%; flex-basis:100%}
+  .labels {display:none}
+  button.row {grid-template-columns:1fr 1fr; gap:4px 12px; padding:12px 14px}
+  .row span:first-child {grid-column:1/-1; font-weight:600}
+  .row span:nth-child(2),.row span:nth-child(3) {font-size:12px; color:var(--muted)}
+  .legend {gap:6px 14px; padding:10px}
+  nav {gap:10px}
+  .line {padding:12px}
+}
+@media(max-width:360px) {
+  #filters b {display:block; margin:2px 0 0}
+}
+</style>
+</head>
+<body>
+<header><nav>
+  <a href="./">← Overview</a>
+  <a href="./revisions.html">Revisions</a>
+  <a href="./signals.json">View JSON ↗</a>
+</nav></header>
+<main>
+  <div class="intro">
+    <div><h1>Hazard signals</h1><p id="summary">NASA EONET observations and USGS earthquakes</p></div>
+    <p id="capture"></p>
+  </div>
+  <p style="margin-bottom:16px">Nearby events can be coincidental. NASA observation times may default to midnight UTC.</p>
+  <p id="notice" role="status">Loading observations…</p>
+  <div id="desk" hidden>
+    <div class="tools panel">
+      <div id="filters" role="group" aria-label="Filter by proximity"></div>
+      <input type="search" id="query" aria-label="Search observations and earthquakes" placeholder="Search places, events or IDs">
+      <select id="category" aria-label="Hazard category"><option value="">All categories</option></select>
+    </div>
+    <p id="none" role="status" hidden>No matching observations. <button id="clear">Clear filters</button></p>
+    <div id="workspace">
+      <div class="panel" id="geo">
+        <div class="map">
+          <svg viewBox="0 0 1200 600" role="img" aria-label="World map of EONET observations. The observation log lists each point.">
+            <defs>
+              <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse">
+                <path fill="none" stroke="#36525b" d="M0 100V0H100"/>
+              </pattern>
+              <path id="land"/>
+            </defs>
+            <g fill="#294049" stroke="#49616a" stroke-width=".85">
+              <use href="#land"/><use href="#land" x="1200"/>
+            </g>
+            <rect width="1200" height="600" fill="url(#grid)"/>
+            <g id="points"></g>
+          </svg>
+        </div>
+        <div class="legend">
+          <span style="--dot:var(--mint)">Nearby quake</span>
+          <span>No nearby quake</span>
+          <span style="--dot:var(--amber)">Selected epicentre</span>
+        </div>
+      </div>
+      <aside class="panel" id="evidence">
+        <div class="line">
+          <h2>Event evidence</h2>
+          <div class="steps">
+            <span id="position" class="meta"></span>
+            <button id="prev" aria-label="Previous observation">‹</button>
+            <button id="next" aria-label="Next observation">›</button>
+          </div>
+        </div>
+        <div id="detail" aria-live="polite"></div>
+      </aside>
+    </div>
+    <section id="log" class="panel">
+      <div class="line"><h2>Observation log</h2><span id="count" role="status"></span></div>
+      <div class="row labels"><span>NASA EONET event</span><span>Category</span><span>Observed · UTC</span><span>Separation</span><span>Quake timing</span></div>
+      <div id="rows"></div>
+    </section>
+    <footer>
+      <p id="method"></p>
+      <p>EONET dates describe observations. The event may have started earlier, and times can default to midnight UTC. Proximity alone cannot establish a causal link.</p>
+      <a id="source">NASA EONET data ↗</a> · <a href="https://eonet.gsfc.nasa.gov/docs/v3">EONET documentation ↗</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a>
+    </footer>
+  </div>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id)
+const date = value => new Date(value).toISOString().slice(0,16).replace('T',' ')
+const distance = q => q.km.toFixed(1)+' km'
+function timing(e) {
+  const ms = Date.parse(e.nearest.time) - Date.parse(e.time)
+  if (!ms) return 'Same time'
+  const hours = Math.abs(ms)/3600000
+  return (hours < .05 ? '<0.1' : hours.toFixed(1)) + ' h ' + (ms > 0 ? 'later' : 'earlier')
+}
+const groups = ['All','Nearby','Outside limits']
+let data, visible, active, group = 0
+
+function el(tag, text, style) {
+  const node = document.createElement(tag)
+  if (text !== undefined) node.textContent = text
+  if (style) node.className = style
+  return node
+}
+function source(node, url) {
+  if (/^https:\/\//i.test(url)) {
+    node.href = url
+    node.target = '_blank'
+    node.rel = 'noopener noreferrer'
+  }
+}
+function evidence(item, label, title) {
+  const pane = el('section')
+  const link = el('a',item.id + ' ↗')
+  source(link, item.url)
+  const [lon,lat] = item.xy
+  const coords = Math.abs(lat).toFixed(3)+'°'+(lat<0?'S':'N')+'  '+Math.abs(lon).toFixed(3)+'°'+(lon<0?'W':'E')
+  pane.append(el('small',label), el('h3',title), el('p',date(item.time)+' UTC'), el('p',coords),link)
+  $('detail').append(pane)
+}
+function inspect(e) {
+  const q = e.nearest
+  $('detail').replaceChildren()
+  evidence(e,'NASA EONET · '+e.category,e.title)
+  if (!q) {
+    const info = el('section')
+    info.append(el('h3','No qualifying earthquake'),el('p','No USGS earthquake in this sample fell within both search limits.'))
+    $('detail').append(info)
+    return
+  }
+  const stats = el('div',undefined,'metrics')
+  for (const [name,value] of [['Separation',distance(q)],['Quake timing',timing(e)]]) {
+    const stat = el('span',name)
+    stat.append(el('b',value))
+    stats.append(stat)
+  }
+  $('detail').append(stats)
+  evidence(q,'USGS · Closest qualifying earthquake','M'+q.mag.toFixed(1)+' · '+q.place)
+}
+
+function circle(item,r,fill,title) {
+  const [lon,lat] = item.xy
+  const node = document.createElementNS('http://www.w3.org/2000/svg','circle')
+  node.setAttribute('cx',((lon+390)%360)*10/3)
+  node.setAttribute('cy',(90-lat)*10/3)
+  node.setAttribute('r',r)
+  node.setAttribute('fill',fill)
+  const tooltip = document.createElementNS(node.namespaceURI,'title')
+  tooltip.textContent = title
+  node.append(tooltip)
+  $('points').append(node)
+  return node
+}
+function plot() {
+  $('points').replaceChildren()
+  for (const e of [...visible].reverse()) {
+    const dot = circle(e,e.nearest?7:5,e.nearest?'#75e8c8':'#9fb4c2',e.title)
+    dot.onclick = () => select(e)
+  }
+  const ring = circle(active,16,'none',active.title)
+  ring.style.stroke = 'white'
+  ring.style.pointerEvents = 'none'
+  const q = active.nearest
+  if (q) circle(q,7,'#ffb376',q.place).style.cursor = 'default'
+}
+function select(e, focus=false) {
+  active = e
+  $('position').textContent = (visible.indexOf(e)+1)+' / '+visible.length
+  for (const [i,row] of Array.from($('rows').children).entries()) {
+    row.setAttribute('aria-pressed', String(visible[i]===e))
+  }
+  plot()
+  inspect(e)
+  if (focus) $(innerWidth<=900?'evidence':'workspace').scrollIntoView({block:'center'})
+}
+function step(n) {
+  select(visible[(visible.indexOf(active)+visible.length+n)%visible.length])
+}
+function render() {
+  const query = $('query').value.trim().toLowerCase()
+  const category = $('category').value
+  const matches = data.events.filter(e =>
+    (!category || e.category===category) &&
+    [e.id,e.title,e.category,e.nearest?.place,e.nearest?.id].join(' ').toLowerCase().includes(query))
+  const sets = [matches,matches.filter(e=>e.nearest),matches.filter(e=>!e.nearest)]
+  for (const [i,button] of Array.from($('filters').children).entries()) {
+    button.setAttribute('aria-pressed',String(i===group))
+    button.lastChild.textContent = sets[i].length
+  }
+  visible = sets[group]
+  $('none').hidden = Boolean(visible.length)
+  $('workspace').hidden = $('log').hidden = !visible.length
+  if (!visible.length) return
+  $('count').textContent = visible.length + ' of ' + data.events.length + ' events'
+  $('rows').replaceChildren(...visible.map(e=>{
+    const row = el('button',undefined,'row')
+    const q = e.nearest
+    row.append(el('span',e.title),el('span',e.category),el('span',date(e.time)),
+      el('span',q?distance(q):'—',q?'hit':''),el('span',q?timing(e):'—'))
+    row.onclick = () => select(e,true)
+    return row
+  }))
+  select(visible.includes(active) ? active : visible[0])
+}
+async function json(name) {
+  const response = await fetch('./'+name+'.json')
+  if (!response.ok) throw new Error(name)
+  return response.json()
+}
+async function load() {
+  const [signals, land] = await Promise.all([json('signals'),json('land')])
+  data = signals
+  $('summary').textContent = 'NASA EONET and '+data.quakes+' USGS earthquakes · Within '+data.radiusKm+' km and ±'+data.windowHours+' h'
+  $('capture').textContent = 'USGS capture · '+date(data.captured)+' UTC'
+  if (!data.events.length) {
+    $('notice').textContent = 'No EONET point observations in this snapshot.'
+    return
+  }
+  $('method').textContent = 'NASA EONET retrieved '+date(data.retrieved)+' UTC. Each event shows the observation closest to an earthquake within both limits, or its latest point if none qualifies. The comparison excludes polygons.'
+  source($('source'),data.source)
+  const rings = land.features.flatMap(f=>f.geometry.coordinates)
+  $('land').setAttribute('d', rings.map(r=>'M'+r.map(([lon,lat])=>
+    [(lon+30)*10/3,(90-lat)*10/3].map(n=>n.toFixed(2))).join('L')+'Z').join(''))
+  data.events.sort((a,b)=>(a.nearest?.km??Infinity)-(b.nearest?.km??Infinity) || Date.parse(b.time)-Date.parse(a.time))
+  for (const name of [...new Set(data.events.map(e=>e.category))].sort()) $('category').append(el('option',name))
+  groups.forEach((name,i)=>{
+    const button = el('button',name)
+    button.append(el('b'))
+    button.onclick = () => {group = i; render()}
+    $('filters').append(button)
+  })
+  $('query').oninput = $('category').onchange = render
+  $('clear').onclick = () => {
+    $('query').value = $('category').value = ''
+    group = 0
+    render()
+    $('query').focus()
+  }
+  $('next').onclick = () => step(1)
+  $('prev').onclick = () => step(-1)
+  $('notice').hidden = true
+  $('desk').hidden = false
+  render()
+}
+load().catch(()=>{
+  $('desk').hidden = true
+  $('notice').hidden = false
+  $('notice').textContent = 'Could not load the comparison. Check that signals.json and land.json are available, then reload.'
+})
+</script>
+</body>
+</html>

@@ -87,7 +87,7 @@ td:last-child {color:var(--mint)}
 <header>
   <nav>
     <a href="./">← Overview</a>
-    <a href="./api/revisions">View JSON ↗</a>
+    <a href="./revisions.json">View JSON ↗</a>
     <button id="reload" type="button">Reload</button>
   </nav>
 </header>
@@ -195,7 +195,7 @@ function showDate(id, timestamp) {
 }
 
 async function load() {
-  const response = await fetch('./api/revisions', {cache:'no-store'})
+  const response = await fetch('./revisions.json', {cache:'no-store'})
   if (!response.ok) throw new Error('Unavailable')
   const data = await response.json()
   showDate('to', data.to)

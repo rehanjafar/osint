@@ -7,6 +7,7 @@
   <title>Faultline · Seismic intelligence</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
+  <script defer src="./tour.js"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -18,6 +19,7 @@
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
     <symbol id="pause" viewBox="0 0 24 24"><path d="M7 4v16m10-16v16" stroke-width="4"/></symbol>
     <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M9 15l6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3m-4 4-2 2a5 5 0 0 1-7-7l3-3"/></symbol>
   </svg>
   <header>
     <div class="shell top">
@@ -25,8 +27,9 @@
         <svg viewBox="0 0 48 30" aria-hidden="true"><path d="M1 15h8l4-8 5 17L24 2l5 26 5-18 4 9 3-4h6"/></svg>
         Faultline
       </a>
-      <nav><a href="#overview">Overview</a><a href="#events">Event log</a></nav>
+      <nav aria-label="Explore"><a href="#overview" aria-current="page">Overview</a><a href="#events">Event log</a><a id="signals" href="./signals.html">Hazard signals</a><a id="revisions" href="./revisions.html">Revisions</a></nav>
       <span class="snapshot"><svg><use href="#clock"/></svg><span id="capture">Loading snapshot…</span></span>
+      <button id="tour">Quick tour</button>
       <button id="learn"><svg><use href="#book"/></svg>Methodology</button>
     </div>
   </header>
@@ -44,6 +47,7 @@
       </div>
     </div>
     <p id="notice" role="status">Loading catalogues…</p>
+    <div id="changed" hidden role="status"><span id="warning"></span> <a href="./">Open full snapshot</a></div>
     <div id="desk" hidden>
       <section id="filters" aria-label="Filter by pairing status"></section>
       <div class="workspace">
@@ -85,7 +89,8 @@
               <div class="between"><b>Event replay</b><output for="scrub" id="current"></output></div>
               <div class="histogram">
                 <div id="bars" aria-hidden="true"></div>
-                <input type="range" id="scrub" aria-label="Event time cutoff in UTC">
+                <input type="range" id="scrub" aria-label="Event time cutoff in UTC" aria-describedby="replayHelp">
+                <output id="bin" hidden></output>
               </div>
               <div id="days" aria-hidden="true"></div>
             </div>
@@ -101,6 +106,11 @@
             </div>
           </div>
           <div id="detail" aria-live="polite"></div>
+          <div class="share">
+            <span id="shareStatus" role="status"></span>
+            <button id="copyLink" title="Copy this event, replay time and filters"><svg><use href="#link"/></svg>Copy link</button>
+          </div>
+          <input id="shareURL" type="text" aria-label="Investigation link" readonly hidden>
         </aside>
       </div>
       <section id="events">
@@ -117,7 +127,7 @@
         <div class="row labels"><span>Origin time · UTC</span><span>Mag.</span><span>USGS location</span><span>Depth</span><span>Pairing status</span><span>Distance</span><span>Time diff.</span></div>
         <div id="list"></div>
       </section>
-      <footer>Land by <a href="https://www.naturalearthdata.com/">Natural Earth</a> · For exploratory analysis only. <a id="revisions" href="/revisions.html" hidden>Snapshot revisions ↗</a></footer>
+      <footer>Land by <a href="https://www.naturalearthdata.com/">Natural Earth</a> · For exploratory analysis only.</footer>
     </div>
   </main>
   <dialog id="method" aria-labelledby="about">
@@ -129,7 +139,9 @@
     <p>Each USGS event is compared with EMSC reports within 60 seconds of its origin time. The radius limits great-circle distance between epicentres. Depth and magnitude are shown for context. Magnitude scales may differ.</p>
     <div id="definitions"></div>
     <h3>Reading the replay</h3>
-    <p>The bars count USGS events in two-hour intervals across the full snapshot. The slider limits both catalogues by event origin time in UTC. It cannot reconstruct publication times or earlier revisions. Search, magnitude and status filters change the map and log after pairing.</p>
+    <p id="replayHelp">The bars count USGS events across the full snapshot. The slider limits both catalogues by event origin time in UTC. Use the arrow keys to move by one hour. This cannot reconstruct publication times or earlier revisions. Search, magnitude and status filters change the map and log after pairing.</p>
+    <h3>Investigation links</h3>
+    <p>Copy link saves the event, report, search, filters, sort order and replay time in a URL. It opens against the snapshot available at that address. A warning appears if the snapshot changed. Local addresses work only where the same server is running.</p>
     <p>Use this for exploration only. For emergency guidance, consult local authorities.</p>
   </dialog>
 </body>
