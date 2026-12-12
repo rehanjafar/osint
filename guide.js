@@ -5,10 +5,10 @@ export function setupGuide() {
   if (!launch || byId('guide')) return
   const key = 'seismicworld.guide.v2'
   const steps = [
-    ['map', 'Explore the map', 'Select a marker to inspect an event. Switch to Globe, then drag to rotate or pinch to zoom.'],
-    ['results', 'Find an event', 'Choose an entry in the results. Watch the map and the event details change together.'],
+    ['map', 'Explore the map', 'Select a marker to inspect an event. Choose Globe to rotate Earth. Use + and − to zoom, or Home to reset the view.'],
+    ['results', 'Find an event', 'Choose a row to centre the map on that event. The last column shows depth in kilometres when reported.'],
     ['inspector', 'Check the source', 'Compare the location and date with the original report. Follow the source link when one is available.'],
-    ['layers', 'Choose what to show', 'Open Layers and switch one layer off. Check which markers disappear, then switch it back on.'],
+    ['layers', 'Filter the catalogue', 'Open Filters and switch one layer off. Check which markers disappear, then switch it back on.'],
     ['scale', 'Change the time scale', 'Choose a day, month, year or century. Try a broader scale to see how the available records change.'],
     ['timeline', 'Move through time', 'Drag the slider or use the arrow keys. To find the Lisbon earthquake, choose Day and set the date to 1 November 1755.'],
     ['live', 'Return to today', 'Use Live to return to today in UTC and refresh the feed. You can reopen this guide anytime from the tour button.']

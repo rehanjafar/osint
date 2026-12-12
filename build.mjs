@@ -3,7 +3,7 @@ import {dirname} from 'node:path'
 import {gunzipSync} from 'node:zlib'
 const files = [
   'index.html','atlas.css','atlas.js','catalog.mjs','feeds.mjs','guide.js','guide.css',
-  'world-map.js','world-map.css','historical.gz','land.json','snapshot.json','signals.json',
+  'world-map.js','world-map.css','coast.gz','historical.gz','land.json','snapshot.json','signals.json',
   'report/index.html','report/report.css','report/report.js','sources/index.html',
   'app.js','tour.js','style.css','match.mjs','revisions.json'
 ]
