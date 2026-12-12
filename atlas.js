@@ -37,34 +37,43 @@ function inspect(){
     panel.append(element('h2',pending?'Checking recent observations…':'No matching records'),element('p',pending?'You can already explore the historical catalogue.':'Try a broader time window or reset the filters. A blank map does not establish that nothing happened.'))
     return
   }
-  const over=element('div',types[e.kind].toUpperCase()+'   /   '+label(e))
-  over.className='micro'
-  const details=[dateText(e),e.depth!=null?e.depth+' km deep':null,e.source].filter(Boolean)
-  const link=element('a','Read full report  →')
+  const identity=element('div'),big=element('strong',label(e))
+  big.className='reading'
+  const heading=element('h2',e.place)
+  const meta=element('p',[dateText(e),e.depth!=null?e.depth+' km deep':null,e.source].filter(Boolean).join(' · '))
+  identity.append(heading,meta)
+  const actions=element('div')
+  actions.className='actions'
+  const link=element('a','Event report →')
   link.id='report';link.href='./report/?id='+encodeURIComponent(e.id)
-  const ref=element('a','Official record ↗')
+  const ref=element('a','Source record ↗')
   ref.href=e.url;ref.target='_blank';ref.rel='noopener noreferrer';ref.className='official'
-  panel.append(over,element('h2',e.place),element('p',details.join(' · ')),link,ref)
+  actions.append(link,ref)
+  panel.append(big,identity,actions)
   try{sessionStorage.setItem('seismic.selected',JSON.stringify(e))}catch{}
 }
 function choose(id,focus){
   selected=id
   const event=shown.find(e=>e.id===id)
   if(!event)return
+  const index=shown.indexOf(event)
+  if(index>=limit){limit=index+1;list()}
   inspect();map.render(shown,selected)
   if(focus)map.focus(event)
   for(const b of $('results').querySelectorAll('button[data-id]'))b.setAttribute('aria-pressed',String(b.dataset.id===id))
-  if(matchMedia('(max-width:940px)').matches)$(focus?'map':'inspector').scrollIntoView({block:'nearest'})
+  const chosen=$('results').querySelector('[aria-pressed=true]')
+  if(matchMedia('(max-width:940px)').matches)$('inspector').scrollIntoView({block:'nearest'})
+  else if(chosen&&!focus)chosen.scrollIntoView({block:'nearest'})
 }
 function list(){
   const frag=document.createDocumentFragment()
   for(const e of shown.slice(0,limit)){
     const row=document.createElement('button'),name=element('span',e.place)
-    name.append(element('small',dateText(e)))
+    name.append(element('small',dateText(e).replace(' UTC','')+'  ·  '+e.source))
     row.dataset.id=e.id;row.setAttribute('aria-pressed',String(e.id===selected))
-    const value=element('b',label(e))
-    if(e.mag>=5)value.style.color=e.mag>=6?'#ff987e':'#ffd288'
-    row.append(value,name);row.onclick=()=>choose(e.id,true);frag.append(row)
+    const value=element('b',e.kind==='earthquake'?(e.mag==null?'—':e.mag.toFixed(1)):label(e))
+    if(e.mag>=5)value.className='large'
+    const depth=element('span',e.depth==null?'—':e.depth.toFixed(1)+' km');depth.className='depth';row.append(value,name,depth);row.onclick=()=>choose(e.id,true);frag.append(row)
   }
   if(shown.length>limit){
     const more=element('button','Show more')
@@ -102,11 +111,22 @@ function track(events){
     const b=serial(e.time,u)-a
     if(b>=0&&b<n)bins[b]++
   }
+  range.onpointermove=ev=>{
+    const box=range.getBoundingClientRect()
+    const x=Math.min(box.width,Math.max(0,ev.clientX-box.left))
+    const k=Math.round(x/box.width*(n-1))
+    const tip=$('binLabel')
+    tip.hidden=false
+    tip.textContent=period(instant(a+k,u),u)+' · '+bins[k].toLocaleString()+' observation'+(bins[k]===1?'':'s')
+    const margin=tip.offsetWidth/2
+    tip.style.left=Math.max(margin,Math.min(x,box.width-margin))+'px'
+  }
+  range.onpointerleave=range.onpointercancel=()=>{$('binLabel').hidden=true}
   const canvas=$('activity'),w=canvas.width=canvas.clientWidth*2,h=canvas.height=108,c=canvas.getContext('2d')
   const peak=Math.max(1,...bins)
   bins.forEach((v,k)=>{
     const size=v?Math.sqrt(v/peak)*94:2
-    c.fillStyle=k===i-a?'#f5b769':v?'#58adad':'#415267'
+    c.fillStyle=k===i-a?'#b43c23':v?'#426879':'#cbd5d5'
     c.fillRect(k*w/n,h-size,Math.max(1,w/n-3),size)
   })
   $('histLabel').textContent='Observations · peak '+peak.toLocaleString()
@@ -184,8 +204,8 @@ async function refresh(initial=false){
       $('scale').value=['year','month'].includes(target.precision)?target.precision:'day'
     }
   }
-  $('updated').textContent=live.updated?new Date(live.updated).toISOString().slice(0,16).replace('T',' ')+' UTC':'No feed available'
-  $('status').textContent=mode==='live'?'USGS + NASA · Live':mode==='partial'?'Partial feed':'Offline · saved data'
+  $('updated').textContent=live.updated?(mode==='live'?'Checked ':'As of ')+new Date(live.updated).toISOString().slice(0,16).replace('T',' ')+' UTC':'No feed available'
+  $('status').textContent=mode==='live'?'USGS and NASA connected':mode==='partial'?live.errors[0].replace('unavailable, using ','· '):'Saved observations'
   $('status').title=live.errors.join('. ')||'Refreshes every five minutes'
   $('status').dataset.mode=mode
   refreshing=false;$('live').disabled=false

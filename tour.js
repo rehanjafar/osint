@@ -10,18 +10,18 @@
   ]
   const sheet = document.createElement('style')
   sheet.textContent = `
-    #guide {width:min(436px,92vw);max-height:90dvh;overflow:auto;box-sizing:border-box;padding:clamp(18px,4vw,30px);background:#131e23;color:#ecf4f6;border:1px solid #395158;border-radius:18px;box-shadow:0 28px 90px #0009}
+    #guide {width:min(436px,92vw);max-height:90dvh;overflow:auto;box-sizing:border-box;padding:clamp(18px,4vw,30px);background:#ffffff;color:#182e38;border:1px solid #cbd5d6;border-radius:2px;box-shadow:0 28px 90px #0009}
     #guide::backdrop{background:#03090baf;backdrop-filter:blur(3px)}
     #guide h2{font:600 clamp(23px,5vw,30px)/1.15 system-ui;letter-spacing:-.04em;margin:18px 0 12px}
-    #guide p{font:15px/1.55 system-ui;color:#d2dde0;margin:0 0 14px;max-width:none}
-    #guide .hint{font-size:14px;color:#9ed8c9;margin:0 0 26px}
+    #guide p{font:15px/1.55 system-ui;color:#48606b;margin:0 0 14px;max-width:none}
+    #guide .hint{font-size:14px;color:#145679;margin:0 0 26px}
     #guide .row{display:flex;align-items:center;gap:9px;justify-content:space-between}
-    #guide button{width:auto;height:auto;border:1px solid #496065;border-radius:8px;padding:10px 15px;min-height:42px;font:500 14px system-ui;cursor:pointer;background:none;color:inherit}
-    #guide #tour-skip{border:0;color:#bdcbd0;padding:6px}
-    #guide #tour-next{background:#87eacb;border-color:#87eacb;color:#0d2321;font-weight:650;margin-left:auto}
+    #guide button{width:auto;height:auto;border:1px solid #859aa3;border-radius:2px;padding:10px 15px;min-height:42px;font:500 14px system-ui;cursor:pointer;background:none;color:inherit}
+    #guide #tour-skip{border:0;color:#48606b;padding:6px}
+    #guide #tour-next{background:#145679;border-color:#145679;color:#ffffff;font-weight:650;margin-left:auto}
     #guide button:focus-visible{outline:2px solid white;outline-offset:3px}
-    #guide .step{letter-spacing:.1em;font:12px monospace;color:#90e8d0}
-    #guide progress{display:block;width:100%;height:5px;accent-color:#87eacb;margin:8px 0}
+    #guide .step{letter-spacing:.1em;font:12px monospace;color:#145679}
+    #guide progress{display:block;width:100%;height:5px;accent-color:#145679;margin:8px 0}
     #guide [hidden]{display:none}
   `
   document.head.append(sheet)
@@ -57,7 +57,5 @@
   find('#tour-back').onclick = () => show(index-1)
   guide.oncancel = e => { e.preventDefault(); close() }
   launch.onclick = () => show(0)
-  let done = false
-  try { done = localStorage.getItem(storageKey) === 'done' } catch {}
-  if (!done && !location.search && !location.hash) show(0)
+  // The comparison guide is available on demand.
 })()

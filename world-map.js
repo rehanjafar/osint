@@ -3,12 +3,12 @@ const RAD = Math.PI/180
 const TAU = Math.PI*2
 const clamp = (n,lo,hi) => Math.min(hi,Math.max(lo,n))
 const wrap = lon => ((lon+180)%360+360)%360-180
-const elevation = ['#63e5c1','#ffbf72','#bd9aff','#b4c6d5']
+const elevation = ['#c84021','#1267a0','#663893','#595d63']
 const symbols = {
-  wildfire:['Wildfire','#ff826c','diamond',4],
-  storm:['Storm','#83bcff','hex',6],
-  volcano:['Volcano','#ffb959','triangle',3],
-  other:['Other','#e0e8ef','square',4]
+  wildfire:['Wildfire','#a95902','diamond',4],
+  storm:['Storm','#006963','hex',6],
+  volcano:['Volcano','#8e2660','triangle',3],
+  other:['Other','#324751','square',4]
 }
 const labelSets = [
   ['region',1,2.3,'ASIA|91|48,AFRICA|19|9,EUROPE|21|54,AUSTRALIA|134|-25,NORTH AMERICA|-105|52,SOUTH AMERICA|-59|-14,ANTARCTICA|120|-81'],
@@ -178,10 +178,9 @@ export function createMap(container,onSelect){
   const $=s=>container.querySelector(s)
   const canvas=$('.wm-canvas'),ctx=canvas.getContext('2d',{alpha:false})
   const legend=$('.wm-legend'),tip=$('.wm-tip'),stack=$('.wm-stack'),credit=$('.wm-credit')
-  let globe=false,lon=150,lat=0,zoom=1,width=0,height=0,cx,cy,radius,sx,sy,rotate
+  let globe=false,lon=162,lat=0,zoom=1,width=0,height=0,cx,cy,radius,sx,sy,rotate
   let shapes,entries=[],selected,groups=[],frame=0,legendKey='',dpr=1,historical=false
   const maxZoom=24
-  const dots=Array.from({length:175},(_,i)=>[Math.sin(i*33.2)*.5+.5,Math.sin(i*i*8.3)*.5+.5])
   const project=({lon:x,lat:y,vec})=>{
     if(!globe) return [cx+wrap(x-lon)*sx,cy-(y-lat)*sy]
     const p=rotate(vec || vector(x,y))
@@ -218,13 +217,13 @@ export function createMap(container,onSelect){
     }
     if(kinds.has('earthquake')||!kinds.size){
       const mags=element('span','wm-mags')
-      mags.innerHTML='<i></i><i></i><i></i> Quake magnitude'
+      mags.innerHTML='<i></i><i></i><i></i> Magnitude'
       legend.append(mags)
-      for(const [i,name] of ['<70 km','70–<300 km','≥300 km'].entries()) symbol(name,elevation[i])
+      for(const [i,name] of ['Depth <70 km','70 to <300 km','≥300 km'].entries()) symbol(name,elevation[i])
       if(unknown) symbol('Depth unknown',elevation[3])
     }
     for(const [k,value] of Object.entries(symbols)) if(kinds.has(k)) symbol(...value)
-    legend.append(element('span','wm-depth','Numbers = cluster size'))
+    legend.append(element('span','wm-depth','Numbers show grouped events'))
   }
 
   function disc(x,y,r,fill,stroke,line=1){
@@ -233,23 +232,13 @@ export function createMap(container,onSelect){
     if(stroke){ctx.lineWidth=line;ctx.strokeStyle=stroke;ctx.stroke()}
   }
   function base(){
-    ctx.fillStyle='#081525'
+    ctx.fillStyle=globe?'#f0f2ef':'#d5e5ec'
     ctx.fillRect(0,0,width,height)
-    if(globe){
-      ctx.fillStyle='#06101d';ctx.fillRect(0,0,width,height)
-      ctx.fillStyle='#8aaac661'
-      for(const [x,y] of dots) ctx.fillRect(x*width,y*height,1,1)
-      ctx.shadowColor='#51abdfaa';ctx.shadowBlur=21
-      disc(cx,cy,radius,'#122940','#6694b2')
-      ctx.shadowBlur=0
-    }
     ctx.save()
     if(globe){
+      disc(cx,cy,radius,'#d5e5ec','#7f98a5')
       ctx.beginPath();ctx.arc(cx,cy,radius,0,TAU);ctx.clip()
     }
-    const ocean=ctx.createRadialGradient(cx,cy*.7,0,cx,cy,globe?radius:Math.hypot(cx,cy))
-    ocean.addColorStop(0,'#132f46');ocean.addColorStop(1,'#08192b')
-    ctx.fillStyle=ocean;ctx.fillRect(0,0,width,height)
     if(shapes){
       const land=new Path2D()
       if(globe) for(const ring of shapes.rings) globeRing(land,ring,rotate,cx,cy,radius)
@@ -261,20 +250,10 @@ export function createMap(container,onSelect){
         }
       }
       ctx.lineJoin='round'
-      for(const [line,color] of [[15,'#3083a617'],[7,'#4693a71f'],[2.5,'#5393a235']]){
-        ctx.lineWidth=line;ctx.strokeStyle=color;ctx.stroke(land)
-      }
-      const fill=ctx.createLinearGradient(0,0,0,height)
-      fill.addColorStop(0,'#2c4557');fill.addColorStop(.55,'#233c4f');fill.addColorStop(1,'#32485a')
-      ctx.fillStyle=fill;ctx.fill(land)
-      ctx.lineWidth=.95;ctx.strokeStyle='#52758b';ctx.stroke(land)
+      ctx.fillStyle='#f7f5e9';ctx.fill(land)
+      ctx.lineWidth=.8;ctx.strokeStyle='#8ea4a7';ctx.stroke(land)
     }
     gridLines()
-    if(globe){
-      const shade=ctx.createRadialGradient(cx,cy,0,cx,cy,radius)
-      shade.addColorStop(.6,'#0b172500');shade.addColorStop(.98,'#02132470');shade.addColorStop(1,'#87d7ff24')
-      ctx.fillStyle=shade;ctx.fillRect(0,0,width,height)
-    }
     ctx.restore()
   }
   function gridLines(){
@@ -292,7 +271,7 @@ export function createMap(container,onSelect){
       for(let x=-180;x<180;x+=d) line(x,-90,90,true)
       for(let y=d-90;y<90;y+=d) line(y,-180,180,false)
     }else{
-      ctx.font='10px ui-monospace,monospace';ctx.fillStyle='#8fa9bd9c';ctx.textAlign='left'
+      ctx.font='10px ui-monospace,monospace';ctx.fillStyle='#586f7d';ctx.textAlign='left'
       for(let x=-180;x<180;x+=d){
         const [a]=project({lon:x,lat:0})
         if(a<0||a>width)continue
@@ -306,7 +285,7 @@ export function createMap(container,onSelect){
         if(b>64 && b<height-35) ctx.fillText(Math.abs(y)+'°'+(y===0?'':y<0?'S':'N'),8,b-4)
       }
     }
-    ctx.lineWidth=.8;ctx.strokeStyle='#92bed52f';ctx.stroke()
+    ctx.lineWidth=.8;ctx.strokeStyle='#667f882e';ctx.stroke()
   }
 
   function labels(){
@@ -319,20 +298,20 @@ export function createMap(container,onSelect){
       if(z<set.min||z>set.max) continue
       const city=set.kind==='city', sea=set.kind==='sea'
       const size=city?11:width<530?9:11
-      ctx.font=(sea?'italic 500 ':city?'500 ':'600 ')+size+'px system-ui,sans-serif'
+      ctx.font=sea?'italic '+(size+1)+'px Georgia,serif': (city?'500 ':'600 ')+size+'px Arial,sans-serif'
       ctx.letterSpacing=city?'0px':width<530?'.5px':'1.4px'
       for(const label of set.labels){
         const p=project(label)
         if(!p) continue
         const x=p[0],y=p[1]-(city?11:0),half=ctx.measureText(label.name).width/2+3
-        if(x-half<0||x+half>width||y<12||y>height-12) continue
+        if(x-half<24||x+half>width-4||y<12||y>height-12) continue
         if(globe && Math.hypot(Math.abs(x-cx)+half,Math.abs(y-cy)+7)>radius)continue
         if(occupied.some(([a,b,c,d])=>x+half>a&&x-half<c&&y+8>b&&y-8<d)) continue
         occupied.push([x-half,y-10,x+half,y+10])
-        ctx.lineWidth=3;ctx.strokeStyle='#09152366';ctx.strokeText(label.name,x,y)
-        ctx.fillStyle=city?'#c1d5de':sea?'#7399b2':'#99adbd'
+        ctx.lineWidth=3;ctx.strokeStyle='#ffffffbc';ctx.strokeText(label.name,x,y)
+        ctx.fillStyle=city?'#333f43':sea?'#456a7c':'#5d6056'
         ctx.fillText(label.name,x,y)
-        if(city) disc(p[0],p[1],1.9,'#b3cadd','#102334')
+        if(city) disc(p[0],p[1],1.9,'#445960','#ffffff')
       }
     }
     ctx.restore()
@@ -342,14 +321,14 @@ export function createMap(container,onSelect){
     const r=count>1?Math.min(20,10+Math.log2(count)):sizeOf(event)
     g.r=r
     if(count>1){
-      disc(x,y,r+3,'#6bdab81c')
-      disc(x,y,r,'#14384bf2','#69c7bc',1.1)
+      disc(x,y,r+2,'#ffffffd4')
+      disc(x,y,r,'#244d62','#ffffff',1.1)
       ctx.font='600 11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
-      ctx.fillStyle='#dbfff6';ctx.fillText(String(count),x,y,r*1.75)
+      ctx.fillStyle='#ffffff';ctx.fillText(String(count),x,y,r*1.75)
       return
     }
     const color=colorOf(event),shape=symbols[event.kind]
-    disc(x,y,r+4,color+'28')
+    disc(x,y,r+1,'#ffffffcc')
     if(shape){
       const sides=shape[3]
       ctx.beginPath()
@@ -358,14 +337,14 @@ export function createMap(container,onSelect){
         const a=i*TAU/sides+offset
         ctx.lineTo(x+Math.cos(a)*(r+1.8),y+Math.sin(a)*(r+1.8))
       }
-      ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#091728';ctx.lineWidth=1;ctx.stroke()
-    }else disc(x,y,r,color,'#081b2a',1.2)
+      ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.stroke()
+    }else disc(x,y,r,color,'#ffffff',1.2)
     if(active){
-      disc(x,y,r+6,null,'#fff',1.7)
+      disc(x,y,r+5,null,'#192e39',1.75)
       const tx=x>width-120?x-r-16:x+r+16
       ctx.textAlign=tx<x?'right':'left';ctx.textBaseline='middle';ctx.font='600 12px system-ui,sans-serif'
-      ctx.lineWidth=4;ctx.strokeStyle='#06172b';ctx.strokeText(shortName(event),tx,y)
-      ctx.fillStyle='white';ctx.fillText(shortName(event),tx,y)
+      ctx.lineWidth=4;ctx.strokeStyle='#ffffff';ctx.strokeText(shortName(event),tx,y)
+      ctx.fillStyle='#192e39';ctx.fillText(shortName(event),tx,y)
     }
   }
   function paint(){
@@ -407,7 +386,7 @@ export function createMap(container,onSelect){
     geometry();redraw()
   }
   function reset(){
-    zoom=1;lon=globe?145:150;lat=globe?14:0
+    zoom=1;lon=globe?145:162;lat=globe?14:0
     geometry();redraw()
   }
   function focus(event){
@@ -578,8 +557,17 @@ export function createMap(container,onSelect){
   observer.observe(container)
   observer.observe(legend)
   drawLegend();resize();geometry()
-  fetch(new URL('./land.json',import.meta.url))
-    .then(response=>response.json())
+  // The larger Natural Earth series is for the interactive map. Retain the
+  // small locator geometry as a fallback for older browsers and slow links.
+  fetch(new URL('./coast.gz',import.meta.url))
+    .then(async response=>{
+      if(!response.ok)throw Error('Coastline unavailable')
+      const data=new Uint8Array(await response.arrayBuffer())
+      const input=new Blob([data]).stream()
+      const polys=await new Response(data[0]===31?input.pipeThrough(new DecompressionStream('gzip')):input).json()
+      return {features:polys.map(coordinates=>({geometry:{type:'Polygon',coordinates}}))}
+    })
+    .catch(()=>fetch(new URL('./land.json',import.meta.url)).then(r=>r.json()))
     .then(land=>{shapes=landShapes(land);redraw()})
     .catch(()=>{credit.querySelector('a').textContent='Coastlines unavailable'})
   return {render,focus,reset,resize}

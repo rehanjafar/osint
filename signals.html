@@ -6,17 +6,17 @@
 <title>Natural hazards · Cross-source comparison</title>
 <style>
 :root {
-  color-scheme:dark;
-  --panel:#141a1e; --line:#2a343a; --muted:#a2b2ba; --mint:#75e8c8; --amber:#ffb376;
+  color-scheme:light;
+  --panel:#ffffff; --line:#cbd5d6; --muted:#48606b; --mint:#145679; --amber:#a73619;
   --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
   font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
-  background:#0d1114; color:#edf2f2;
+  background:#fafaf7; color:#182e38;
 }
 * {box-sizing:border-box}
 [hidden] {display:none!important}
 body,h1,h2,h3,p {margin:0}
 main,nav {width:min(94%,1430px); margin:auto}
-header {background:#101518; border-bottom:1px solid var(--line)}
+header {background:#fafaf7; border-bottom:1px solid var(--line)}
 nav,.intro,.tools,.legend,.line,.steps {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
 nav {min-height:66px; font-size:13px}
 a {color:var(--mint); text-decoration:none}
@@ -24,10 +24,10 @@ a:hover {text-decoration:underline}
 nav a:first-child {margin-right:auto; color:inherit}
 button,input,select {
   font:inherit; font-size:13px; color:inherit; background:var(--panel);
-  border:1px solid var(--line); border-radius:7px; padding:8px 12px;
+  border:1px solid var(--line); border-radius:2px; padding:8px 12px;
 }
 button,select {cursor:pointer}
-button:hover,select:hover {background:#202b30}
+button:hover,select:hover {background:#ebf1f3}
 :focus-visible {outline:2px solid var(--mint); outline-offset:2px}
 h1 {font-size:clamp(26px,2.4vw,36px); font-weight:550; letter-spacing:-1px}
 h2 {font-size:17px; font-weight:550; letter-spacing:-.4px}
@@ -35,21 +35,21 @@ h3 {font-size:16px; letter-spacing:-.2px; font-weight:550; overflow-wrap:anywher
 p,#count,.legend,.meta {color:var(--muted); font-size:13px}
 .intro,.line {justify-content:space-between}
 .intro {margin:24px 0 20px}
-.panel {background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.panel {background:var(--panel); border:1px solid var(--line); border-radius:2px; overflow:hidden}
 .tools {padding:12px; margin-bottom:16px}
-input {flex:1; min-width:180px; background:#0d1114}
+input {flex:1; min-width:180px; background:#fafaf7}
 #filters {display:flex; gap:4px}
 #filters button {border-color:transparent; white-space:nowrap}
-#filters button[aria-pressed=true] {border-color:#385a56; background:#1b2e2b}
+#filters button[aria-pressed=true] {border-color:#cbd5d6; background:#ebf1f3}
 #filters b {color:var(--mint); font-weight:550; margin-left:7px}
 #workspace {display:grid; grid-template-columns:minmax(0,1fr) minmax(340px,33%); gap:16px}
 #geo {display:flex; flex-direction:column}
-.map {display:grid; flex:1; align-items:center; background:radial-gradient(ellipse at 60% 40%,#15252e,#0d181f)}
+.map {display:grid; flex:1; align-items:center; background:#d5e5ec}
 svg {display:block; width:100%}
 #points circle {cursor:pointer; stroke:#0e1e24; stroke-width:1.5}
 #points circle:hover {fill:white}
 .legend {padding:13px 18px; gap:18px; font-size:12px; border-top:1px solid var(--line)}
-.legend span::before {content:''; display:inline-block; background:var(--dot,#9fb4c2); border-radius:50%; width:9px; height:9px; margin-right:7px}
+.legend span::before {content:''; display:inline-block; background:var(--dot,#48606b); border-radius:50%; width:9px; height:9px; margin-right:7px}
 .line {padding:14px 18px}
 .steps {gap:6px}
 .steps button {font-size:20px; line-height:1; width:32px; padding:5px}
@@ -58,17 +58,17 @@ svg {display:block; width:100%}
 #detail section+section small {color:var(--amber)}
 #detail p {margin:6px 0; font-size:12px; font-family:var(--mono)}
 #detail a {font-size:12px; overflow-wrap:anywhere}
-#detail .metrics {display:flex; gap:22px; padding:12px 18px; border-top:1px solid var(--line); background:#101619}
+#detail .metrics {display:flex; gap:22px; padding:12px 18px; border-top:1px solid var(--line); background:#fafaf7}
 .metrics span {color:var(--muted); font-size:12px}
-.metrics b {display:block; color:white; font-size:20px; font-weight:500; font-variant-numeric:tabular-nums}
+.metrics b {display:block; color:#192e38; font-size:20px; font-weight:500; font-variant-numeric:tabular-nums}
 #log {margin:16px 0}
 .row {
   display:grid; grid-template-columns:minmax(180px,2fr) 1fr 1.1fr .8fr 1fr;
   gap:12px; padding:12px 18px; border:0; border-top:1px solid var(--line);
   border-radius:0; text-align:left; width:100%; font-size:13px; overflow-wrap:anywhere;
 }
-.labels {background:#101518; color:var(--muted); font-size:12px}
-.row[aria-pressed=true] {background:#1b2e2b; box-shadow:inset 3px 0 var(--mint)}
+.labels {background:#fafaf7; color:var(--muted); font-size:12px}
+.row[aria-pressed=true] {background:#ebf1f3; box-shadow:inset 3px 0 var(--mint)}
 .row:focus-visible {outline-offset:-3px}
 .row span:nth-child(n+3) {font-variant-numeric:tabular-nums}
 .hit {color:var(--mint)}
@@ -97,11 +97,16 @@ footer p {margin-bottom:12px; max-width:105ch}
 @media(max-width:360px) {
   #filters b {display:block; margin:2px 0 0}
 }
+header {border-bottom:2px solid #182e38}
+h1,h2 {font-family:Georgia,serif;font-weight:normal}
+h1 {font-size:clamp(27px,3vw,38px)}
+nav a {text-decoration:underline;text-underline-offset:3px}
+nav a:first-child {font: bold 22px Georgia,serif;letter-spacing:-.65px;text-decoration:none}
 </style>
 </head>
 <body>
 <header><nav>
-  <a href="./">← Overview</a>
+  <a href="./">← SeismicWorld</a>
   <a href="./revisions.html">Revisions</a>
   <a href="./signals.json">View JSON ↗</a>
 </nav></header>
@@ -125,11 +130,11 @@ footer p {margin-bottom:12px; max-width:105ch}
           <svg viewBox="0 0 1200 600" role="img" aria-label="World map of EONET observations. The observation log lists each point.">
             <defs>
               <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse">
-                <path fill="none" stroke="#36525b" d="M0 100V0H100"/>
+                <path fill="none" stroke="#859aa3" d="M0 100V0H100"/>
               </pattern>
               <path id="land"/>
             </defs>
-            <g fill="#294049" stroke="#49616a" stroke-width=".85">
+            <g fill="#f7f5e9" stroke="#859aa3" stroke-width=".85">
               <use href="#land"/><use href="#land" x="1200"/>
             </g>
             <rect width="1200" height="600" fill="url(#grid)"/>
@@ -237,14 +242,14 @@ function circle(item,r,fill,title) {
 function plot() {
   $('points').replaceChildren()
   for (const e of [...visible].reverse()) {
-    const dot = circle(e,e.nearest?7:5,e.nearest?'#75e8c8':'#9fb4c2',e.title)
+    const dot = circle(e,e.nearest?7:5,e.nearest?'#145679':'#48606b',e.title)
     dot.onclick = () => select(e)
   }
   const ring = circle(active,16,'none',active.title)
   ring.style.stroke = 'white'
   ring.style.pointerEvents = 'none'
   const q = active.nearest
-  if (q) circle(q,7,'#ffb376',q.place).style.cursor = 'default'
+  if (q) circle(q,7,'#a73619',q.place).style.cursor = 'default'
 }
 function select(e, focus=false) {
   active = e

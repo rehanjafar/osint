@@ -11,7 +11,7 @@ Explore earthquakes on a flat map or a rotatable globe. The atlas places recent 
 1. Choose **Lisbon 1755**. Select the offshore earthquake and open **Read full report**. Compare its reported magnitude and uncertainty with the linked NOAA record.
 2. Return to the map and advance one day. The previous earthquake leaves the map. Switch to **Year** to see other recorded earthquakes in 1755.
 3. Choose **Globe** and drag to rotate. Focus the map and use arrow keys to move, **+** and **−** to zoom, and **Home** to reset.
-4. Choose **Live** to return to current observations. **Layers & filters** separates earthquakes, wildfires, storms, volcanoes and other observations.
+4. Choose **Live** to return to current observations. **Filters** separates earthquakes, wildfires, storms, volcanoes and other observations.
 
 The seven-step **Quick tour** highlights each control on the page. No account, API key or installation is required.
 

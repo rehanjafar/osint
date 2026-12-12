@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SeismicWorld · Earthquake and hazard atlas</title>
-<meta name="theme-color" content="#0b131f">
+<meta name="theme-color" content="#ffffff">
 <meta name="description" content="Explore earthquakes since 1300, compare current natural hazards and read source-linked event reports.">
 <link rel="stylesheet" href="./atlas.css">
 <link rel="stylesheet" href="./world-map.css">
@@ -13,18 +13,33 @@
 </head>
 <body>
 <header class="mast">
-<a href="./" class="brand" aria-label="SeismicWorld home"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="20" cy="20" r="17"/><path d="M3 20h7l3-6 4 13 5-19 4 23 3-11h8"/><path opacity=".5" d="M11 8q-10 14 3 26M27 5q13 12 3 29"/></svg>Seismic<span>World</span></a>
-<nav><a href="./" aria-current="page">Atlas</a><a href="./sources/">Data &amp; coverage</a><a href="./comparison/">Compare reports</a></nav>
-<button class="tool" id="tour">Quick tour</button>
+<a href="./" class="brand" aria-label="SeismicWorld home"><svg aria-hidden="true" viewBox="0 0 46 40" width="46" height="40" fill="none" stroke="currentColor" stroke-width="2.1"><g transform="rotate(-28 23 20)"><ellipse cx="23" cy="20" rx="22" ry="15"/><ellipse cx="21" cy="20" rx="16" ry="11"/><ellipse cx="19" cy="20" rx="10" ry="7"/><circle cx="17" cy="20" r="3.5" fill="currentColor" stroke="none"/></g></svg>SeismicWorld</a>
+<nav><a href="./" aria-current="page">Event map</a><a href="./sources/">Data sources</a><a href="./comparison/">Compare reports</a></nav>
+<button class="tool" id="tour">Take a tour</button>
 </header>
 <main>
 <div class="context">
-<div><div class="kicker">GLOBAL OBSERVATIONS &nbsp; / &nbsp; UTC</div><h1 id="title">Earthquake atlas</h1></div>
-<div class="feed"><div><span id="status" role="status" data-mode="loading">Connecting to feeds…</span><small id="updated"></small></div><button id="live" class="primary" title="Refresh current observations and return to today">↻ &nbsp;Live</button></div>
+<h1 id="title">Event map</h1>
+<div class="feed"><div><span id="status" role="status" data-mode="loading">Checking sources…</span><small id="updated"></small></div>
+<button id="live" class="primary" title="Refresh current observations and return to today"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M14 2v5H9M14 7a6 6 0 1 0-.8 4"/></svg>Live</button></div>
 </div>
 <div class="layout">
+<aside id="panel">
+<div class="filters"><h2><strong id="count">—</strong> <span id="noun">events</span></h2>
+<details id="layers"><summary><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 5h4m3 0h7M1 11h8m3 0h3"/><circle cx="6" cy="5" r="1.5"/><circle cx="10" cy="11" r="1.5"/></svg> Filters</summary><div class="choices">
+<fieldset><legend>Event types</legend><div id="kinds"></div></fieldset>
+<label>Minimum magnitude<select id="minmag"><option value="">All magnitudes</option><option>2.5</option><option>4.5</option><option>5</option><option>6</option><option>7</option></select></label>
+<button id="clear" class="tool">Reset filters</button>
+</div></details></div>
+
+<div class="search"><input id="query" type="search" placeholder="Search location or event ID" aria-label="Search location or event ID"><select id="sort" aria-label="Sort records"><option value="new">Newest first</option><option value="big">Largest first</option></select></div>
+<div class="columns"><span>Mag.</span><span>Location / UTC</span><span>Depth</span></div><div id="results" aria-label="Matching records"></div>
+</aside>
 <section class="visual" aria-label="Geographic and time controls">
 <div id="map"></div>
+<section id="inspector" aria-label="Selected event"></section>
+</section>
+</div>
 <div class="timebox">
 <div class="controls">
 <button id="play" class="tool play" title="Play from the selected period" aria-label="Play timeline">▶</button>
@@ -32,22 +47,9 @@
 <select id="scale" aria-label="Time window"><option value="day">Day</option><option value="month">Month</option><option value="year">Year</option><option value="century">Century</option></select>
 <span id="period"></span>
 </div>
-<div id="track"><canvas aria-hidden="true" id="activity"></canvas><input id="timeline" type="range" min="0" step="1" aria-label="Explore time"></div>
+<div class="chart"><div id="track"><output hidden id="binLabel" for="timeline"></output><canvas aria-hidden="true" id="activity"></canvas><input id="timeline" type="range" min="0" step="1" aria-label="Explore time"></div>
 <div class="axis"><span id="first"></span><span id="histLabel">Recorded events</span><span id="last"></span></div>
-<div class="eras" aria-label="Jump to a date"><button data-year="1300">1300s</button><button data-year="1400">1400s</button><button data-year="1500">1500s</button><button data-date="1755-11-01">Lisbon 1755</button><button data-date="1906-04-18">San Francisco 1906</button><button data-date="2011-03-11">Japan 2011</button><button id="now">Today</button></div>
-</div>
-</section>
-<aside id="panel">
-<div class="filters"><div><strong id="count">—</strong> <span id="noun">events</span></div>
-<details id="layers"><summary>Layers &amp; filters</summary><div class="choices">
-<fieldset><legend>Event types</legend><div id="kinds"></div></fieldset>
-<label>Minimum magnitude<select id="minmag"><option value="">All magnitudes</option><option>2.5</option><option>4.5</option><option>5</option><option>6</option><option>7</option></select></label>
-<button id="clear" class="tool">Reset filters</button>
-</div></details></div>
-<section id="inspector" aria-label="Selected event"></section>
-<div class="search"><input id="query" type="search" placeholder="Search this period" aria-label="Search this period"><select id="sort" aria-label="Sort records"><option value="new">Latest</option><option value="big">Largest</option></select></div>
-<div id="results" aria-label="Matching records"></div>
-</aside>
+</div><div class="eras" aria-label="Jump to a date"><span>Jump to</span><button data-year="1300">1300s</button><button data-year="1400">1400s</button><button data-year="1500">1500s</button><button data-date="1755-11-01">Lisbon 1755</button><button data-date="1906-04-18">San Francisco 1906</button><button data-date="2011-03-11">Japan 2011</button><button id="now">Today</button></div>
 </div>
 <footer><p id="coverage"></p><a href="./sources/">Coverage notes ↗</a></footer>
 </main>
