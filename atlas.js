@@ -53,7 +53,7 @@ function choose(id,focus){
   inspect();map.render(shown,selected)
   if(focus)map.focus(event)
   for(const b of $('results').querySelectorAll('button[data-id]'))b.setAttribute('aria-pressed',String(b.dataset.id===id))
-  if(matchMedia('(max-width:940px)').matches&&!focus)$('inspector').scrollIntoView({block:'nearest'})
+  if(matchMedia('(max-width:940px)').matches)$(focus?'map':'inspector').scrollIntoView({block:'nearest'})
 }
 function list(){
   const frag=document.createDocumentFragment()
@@ -125,8 +125,8 @@ function draw(){
 }
 function stop(){clearInterval(playing);playing=null;$('play').textContent='▶';$('play').setAttribute('aria-label','Play timeline')}
 function change(t,u,automatic=false){
-  if(!Number.isFinite(t))return
-  if(!automatic)stop()
+  if(!Number.isFinite(t)){$('date').value=iso(day);return}
+  if(!automatic){stop();map.reset()}
   follow=false;day=Math.max(earliest,Math.min(today(),floorDay(t)))
   $('scale').value=u;selected=null;draw()
 }
@@ -167,7 +167,9 @@ async function refresh(initial=false){
   latest=live.events
   const mode=live.errors.length===2?'offline':live.errors.length?'partial':'live'
   all=[...latest,...historyRows]
-  if(follow)day=initial&&mode==='offline'&&live.updated?Math.min(today(),floorDay(live.updated)):today()
+  if(follow){
+    day=mode==='offline'&&live.updated?Math.min(today(),floorDay(live.updated)):today()
+  }
   let target
   if(initial&&requested){
     target=all.find(e=>e.id===requested)||await findEvent(requested)
@@ -184,9 +186,16 @@ async function refresh(initial=false){
   refreshing=false;$('live').disabled=false
   draw()
   if(target)map.focus(target)
-  if(initial)setupGuide()
+  if(initial && requested && !target)$('coverage').textContent='This record is unavailable in the current feeds. Showing the selected period.'
 }
-$('live').onclick=()=>{stop();follow=true;$('scale').value='day';$('clear').click();refresh()}
+$('live').onclick=()=>{stop();map.reset();follow=true;$('scale').value='day';$('clear').click();refresh()}
 setInterval(()=>{if(!document.hidden)refresh()},300000)
-window.addEventListener('resize',()=>{if(all.length)draw()})
+$('timeline').addEventListener('keydown',e=>{
+  const r=e.currentTarget
+  if(e.key==='ArrowRight'&&r.value===r.max){e.preventDefault();step(1)}
+  if(e.key==='ArrowLeft'&&r.value===r.min){e.preventDefault();step(-1)}
+})
+// Keep navigation and the time controls available while remote feeds connect.
+draw()
+setupGuide()
 refresh(true)

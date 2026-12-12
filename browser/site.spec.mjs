@@ -12,7 +12,7 @@ const screenshot = async (page, name, fullPage = false) => {
 async function openSite(page, { guide = false, mode = 'offline' } = {}) {
   if (!guide) await page.addInitScript(() => localStorage.setItem('seismicworld.guide.v2', 'done'))
   // Keep the static site reachable when both upstream catalogues are offline.
-  if (mode === 'offline') await page.route('https://**', route => route.abort('internetdisconnected'))
+  if (mode === 'offline') await page.route(url => url.protocol === 'https:', route => route.abort('internetdisconnected'))
   await page.goto('./')
   await expect(page.locator('#status')).toHaveAttribute('data-mode', mode)
   await expect(page.locator('#map .wm-canvas')).toBeVisible()
