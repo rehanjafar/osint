@@ -24,3 +24,36 @@ jobs:
       - run: cargo test --locked --all-targets
       - run: cargo build --locked
       - run: node test.mjs && node smoke.mjs
+      - run: cargo run --locked --example export && node portable.mjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-results
+          path: test-results/
+          retention-days: 5
+      - run: cd portable && zip -q ../Faultline.zip *.html *.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-edition
+          path: Faultline.zip
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-edition
+      - name: Publish verified browser edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "browser-${GITHUB_RUN_NUMBER}" Faultline.zip --target "$GITHUB_SHA" \
+            --title "Faultline · Browser edition ${GITHUB_RUN_NUMBER}" \
+            --notes "Extract the ZIP and open index.html in a modern browser. No server or installation required."
