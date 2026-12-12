@@ -38,13 +38,18 @@ fn reports(feed: &Value, cutoff: i64) -> impl Iterator<Item = Report<'_>> {
                 properties,
                 coordinates,
                 time,
-                lon: coordinates[0].as_f64()?,
-                lat: coordinates[1].as_f64()?,
+                lon: coordinates[0].as_f64().filter(|x| x.abs() <= 180.0)?,
+                lat: coordinates[1].as_f64().filter(|y| y.abs() <= 90.0)?,
             })
         })
 }
 
 fn distance_km(a: &Report, b: &Report) -> f64 {
+    // At a pole or on the date line, equivalent longitudes must agree
+    // exactly even at a zero-kilometer threshold.
+    if a.lat == b.lat && (a.lat.abs() == 90.0 || (a.lon.abs() == 180.0 && b.lon.abs() == 180.0)) {
+        return 0.0;
+    }
     let dy = (a.lat - b.lat).to_radians() / 2.0;
     let dx = (a.lon - b.lon).to_radians() / 2.0;
     let h =

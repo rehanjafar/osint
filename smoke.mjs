@@ -9,7 +9,7 @@ const timer = setTimeout(()=>proc.kill(),30000)
 try {
   const [line] = await once(proc.stdout,'data')
   const url = line.toString().trim().split(' ').at(-1)
-  for (const path of ['/','/style.css','/app.js','/land.json','/match.mjs','/snapshot.json','/api/revisions']) {
+  for (const path of ['/','/style.css','/app.js','/land.json','/match.mjs','/snapshot.json','/api/revisions','/revisions.html']) {
     const res=await fetch(url+path)
     assert.equal(res.status,200,path)
     assert((await res.text()).length)
