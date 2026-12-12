@@ -6,17 +6,17 @@
 <title>Snapshot revisions</title>
 <style>
 :root {
-  color-scheme:dark;
-  --panel:#141a1e; --line:#2a343a; --muted:#9aa9b1; --mint:#75e8c8;
+  color-scheme:light;
+  --panel:#ffffff; --line:#cbd5d6; --muted:#48606b; --mint:#145679;
   --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
   font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
-  background:#0d1114; color:#edf2f2;
+  background:#fafaf7; color:#182e38;
 }
 * {box-sizing:border-box}
 [hidden] {display:none!important}
 body, h1, h2, p {margin:0}
 main, nav {width:min(92%,1100px); margin:auto}
-header {background:#101518; border-bottom:1px solid var(--line)}
+header {background:#fafaf7; border-bottom:1px solid var(--line)}
 nav, .tools, .dates {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
 nav {min-height:66px; font-size:13px}
 a {color:var(--mint); text-decoration:none}
@@ -24,30 +24,30 @@ a:hover {text-decoration:underline}
 nav a:first-child {margin-right:auto; color:inherit}
 button, input, select {
   font:inherit; font-size:13px; color:inherit; background:var(--panel);
-  border:1px solid var(--line); border-radius:7px; padding:8px 12px;
+  border:1px solid var(--line); border-radius:2px; padding:8px 12px;
 }
 button, select, summary {cursor:pointer}
-button:hover, summary:hover {background:#202b30}
+button:hover, summary:hover {background:#ebf1f3}
 :focus-visible {outline:2px solid var(--mint); outline-offset:2px}
 h1 {margin:28px 0 5px; font-size:clamp(26px,2.4vw,36px); font-weight:550; letter-spacing:-1px}
 h2 {font-size:19px; font-weight:550}
 p, .dates, #count {color:var(--muted); font-size:13px}
 .dates {margin:24px 0}
-time {display:block; color:#edf2f2; font:14px/1.8 var(--mono)}
+time {display:block; color:#182e38; font:14px/1.8 var(--mono)}
 .dates b {color:var(--mint); font-size:20px; margin:0 12px}
-.panel, #kinds {background:var(--panel); border:1px solid var(--line); border-radius:10px}
+.panel, #kinds {background:var(--panel); border:1px solid var(--line); border-radius:2px}
 #kinds {display:grid; grid-template-columns:repeat(4,1fr); margin-bottom:16px}
 #kinds button {
   display:flex; justify-content:space-between; align-items:center; padding:15px;
-  border:0; border-radius:8px; gap:8px;
+  border:0; border-radius:2px; gap:8px;
 }
-#kinds [aria-pressed=true] {background:#1b2e2b; box-shadow:inset 0 -2px var(--mint)}
+#kinds [aria-pressed=true] {background:#ebf1f3; box-shadow:inset 0 -2px var(--mint)}
 #kinds strong {font:21px var(--mono)}
 .added {color:var(--mint)}
-.removed {color:#ffb376}
-.changed {color:#9ec5ff}
+.removed {color:#a73619}
+.changed {color:#145679}
 .tools {padding:14px}
-input {flex:1; min-width:150px; background:#0d1114}
+input {flex:1; min-width:150px; background:#fafaf7}
 #count {margin-left:auto}
 .row {
   display:grid; grid-template-columns:85px 85px minmax(145px,1fr) 2fr;
@@ -59,7 +59,7 @@ summary {list-style:none}
 summary::-webkit-details-marker {display:none}
 summary span:last-child::before {content:"▸ "; color:var(--mint)}
 details[open] summary span:last-child::before {content:"▾ "}
-table {width:100%; table-layout:fixed; background:#101518; border-collapse:collapse; text-align:left}
+table {width:100%; table-layout:fixed; background:#fafaf7; border-collapse:collapse; text-align:left}
 th, td {overflow-wrap:anywhere; vertical-align:top; padding:8px 16px; border-top:1px solid var(--line)}
 th {font:12px sans-serif; color:var(--muted)}
 td, code {font:13px/1.6 var(--mono)}
@@ -67,7 +67,7 @@ th:first-child {width:22%}
 td:last-child {color:var(--mint)}
 #message, #none {text-align:center; padding:42px 16px}
 #message p {max-width:46ch; margin:10px auto 18px}
-#command {display:block; width:fit-content; margin:16px auto; color:var(--mint); padding:10px 16px; background:#0d1114; border-radius:6px}
+#command {display:block; width:fit-content; margin:16px auto; color:var(--mint); padding:10px 16px; background:#fafaf7; border-radius:2px}
 #none button {margin-left:10px}
 .note {margin:16px 0 36px}
 @media(max-width:650px) {
@@ -81,12 +81,17 @@ td:last-child {color:var(--mint)}
   th, td {padding:8px; font-size:12px}
   th:first-child {width:27%}
 }
+header {border-bottom:2px solid #182e38}
+h1,h2 {font-family:Georgia,serif;font-weight:normal}
+h1 {font-size:clamp(27px,3vw,38px)}
+nav a {text-decoration:underline;text-underline-offset:3px}
+nav a:first-child {font: bold 22px Georgia,serif;letter-spacing:-.65px;text-decoration:none}
 </style>
 </head>
 <body>
 <header>
   <nav>
-    <a href="./">← Overview</a>
+    <a href="./">← SeismicWorld</a>
     <a href="./revisions.json">View JSON ↗</a>
     <button id="reload" type="button">Reload</button>
   </nav>

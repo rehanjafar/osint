@@ -56,10 +56,14 @@ function choose(id,focus){
   selected=id
   const event=shown.find(e=>e.id===id)
   if(!event)return
+  const index=shown.indexOf(event)
+  if(index>=limit){limit=index+1;list()}
   inspect();map.render(shown,selected)
   if(focus)map.focus(event)
   for(const b of $('results').querySelectorAll('button[data-id]'))b.setAttribute('aria-pressed',String(b.dataset.id===id))
+  const chosen=$('results').querySelector('[aria-pressed=true]')
   if(matchMedia('(max-width:940px)').matches)$('inspector').scrollIntoView({block:'nearest'})
+  else if(chosen&&!focus)chosen.scrollIntoView({block:'nearest'})
 }
 function list(){
   const frag=document.createDocumentFragment()
@@ -107,6 +111,17 @@ function track(events){
     const b=serial(e.time,u)-a
     if(b>=0&&b<n)bins[b]++
   }
+  range.onpointermove=ev=>{
+    const box=range.getBoundingClientRect()
+    const x=Math.min(box.width,Math.max(0,ev.clientX-box.left))
+    const k=Math.round(x/box.width*(n-1))
+    const tip=$('binLabel')
+    tip.hidden=false
+    tip.textContent=period(instant(a+k,u),u)+' · '+bins[k].toLocaleString()+' observation'+(bins[k]===1?'':'s')
+    const margin=tip.offsetWidth/2
+    tip.style.left=Math.max(margin,Math.min(x,box.width-margin))+'px'
+  }
+  range.onpointerleave=range.onpointercancel=()=>{$('binLabel').hidden=true}
   const canvas=$('activity'),w=canvas.width=canvas.clientWidth*2,h=canvas.height=108,c=canvas.getContext('2d')
   const peak=Math.max(1,...bins)
   bins.forEach((v,k)=>{
@@ -189,8 +204,8 @@ async function refresh(initial=false){
       $('scale').value=['year','month'].includes(target.precision)?target.precision:'day'
     }
   }
-  $('updated').textContent=live.updated?'Last update '+new Date(live.updated).toISOString().slice(0,16).replace('T',' ')+' UTC':'No feed available'
-  $('status').textContent=mode==='live'?'USGS and NASA connected':mode==='partial'?live.errors[0].split(',')[0]:'Saved observations'
+  $('updated').textContent=live.updated?(mode==='live'?'Checked ':'As of ')+new Date(live.updated).toISOString().slice(0,16).replace('T',' ')+' UTC':'No feed available'
+  $('status').textContent=mode==='live'?'USGS and NASA connected':mode==='partial'?live.errors[0].replace('unavailable, using ','· '):'Saved observations'
   $('status').title=live.errors.join('. ')||'Refreshes every five minutes'
   $('status').dataset.mode=mode
   refreshing=false;$('live').disabled=false

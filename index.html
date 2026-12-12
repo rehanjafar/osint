@@ -47,7 +47,7 @@
 <select id="scale" aria-label="Time window"><option value="day">Day</option><option value="month">Month</option><option value="year">Year</option><option value="century">Century</option></select>
 <span id="period"></span>
 </div>
-<div class="chart"><div id="track"><canvas aria-hidden="true" id="activity"></canvas><input id="timeline" type="range" min="0" step="1" aria-label="Explore time"></div>
+<div class="chart"><div id="track"><output hidden id="binLabel" for="timeline"></output><canvas aria-hidden="true" id="activity"></canvas><input id="timeline" type="range" min="0" step="1" aria-label="Explore time"></div>
 <div class="axis"><span id="first"></span><span id="histLabel">Recorded events</span><span id="last"></span></div>
 </div><div class="eras" aria-label="Jump to a date"><span>Jump to</span><button data-year="1300">1300s</button><button data-year="1400">1400s</button><button data-year="1500">1500s</button><button data-date="1755-11-01">Lisbon 1755</button><button data-date="1906-04-18">San Francisco 1906</button><button data-date="2011-03-11">Japan 2011</button><button id="now">Today</button></div>
 </div>

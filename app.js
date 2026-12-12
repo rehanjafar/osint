@@ -3,11 +3,11 @@ import { compare } from './match.mjs'
 const $ = id => document.getElementById(id)
 const hour = 3_600_000
 const statuses = {
-  'All events': ['#eff5f7'],
-  'Candidate': ['#75e8c8', 'One report fits the time and distance limits. The agencies may still share observations.'],
-  'Shared origin likely': ['#ffb376', 'The USGS network and EMSC author indicate a likely shared source. Treat these as one line of evidence.'],
-  'Ambiguous': ['#bdabff', 'At least one report has multiple possible counterparts. Check each pairing before drawing a conclusion.'],
-  'Unpaired': ['#abb9c5', 'No EMSC report fits the current limits. Timing, coverage and catalogue thresholds can explain a gap.']
+  'All events': ['#182e38'],
+  'Candidate': ['#145679', 'One report fits the time and distance limits. The agencies may still share observations.'],
+  'Shared origin likely': ['#a73619', 'The USGS network and EMSC author indicate a likely shared source. Treat these as one line of evidence.'],
+  'Ambiguous': ['#664281', 'At least one report has multiple possible counterparts. Check each pairing before drawing a conclusion.'],
+  'Unpaired': ['#596166', 'No EMSC report fits the current limits. Timing, coverage and catalogue thresholds can explain a gap.']
 }
 const statusNames = Object.keys(statuses)
 let data, all = [], shown = [], selected, filter = statusNames[0]

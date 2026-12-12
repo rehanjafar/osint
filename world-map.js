@@ -178,7 +178,7 @@ export function createMap(container,onSelect){
   const $=s=>container.querySelector(s)
   const canvas=$('.wm-canvas'),ctx=canvas.getContext('2d',{alpha:false})
   const legend=$('.wm-legend'),tip=$('.wm-tip'),stack=$('.wm-stack'),credit=$('.wm-credit')
-  let globe=false,lon=150,lat=0,zoom=1,width=0,height=0,cx,cy,radius,sx,sy,rotate
+  let globe=false,lon=162,lat=0,zoom=1,width=0,height=0,cx,cy,radius,sx,sy,rotate
   let shapes,entries=[],selected,groups=[],frame=0,legendKey='',dpr=1,historical=false
   const maxZoom=24
   const project=({lon:x,lat:y,vec})=>{
@@ -304,7 +304,7 @@ export function createMap(container,onSelect){
         const p=project(label)
         if(!p) continue
         const x=p[0],y=p[1]-(city?11:0),half=ctx.measureText(label.name).width/2+3
-        if(x-half<0||x+half>width||y<12||y>height-12) continue
+        if(x-half<24||x+half>width-4||y<12||y>height-12) continue
         if(globe && Math.hypot(Math.abs(x-cx)+half,Math.abs(y-cy)+7)>radius)continue
         if(occupied.some(([a,b,c,d])=>x+half>a&&x-half<c&&y+8>b&&y-8<d)) continue
         occupied.push([x-half,y-10,x+half,y+10])
@@ -386,7 +386,7 @@ export function createMap(container,onSelect){
     geometry();redraw()
   }
   function reset(){
-    zoom=1;lon=globe?145:150;lat=globe?14:0
+    zoom=1;lon=globe?145:162;lat=globe?14:0
     geometry();redraw()
   }
   function focus(event){

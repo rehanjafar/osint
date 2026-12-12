@@ -61,6 +61,12 @@ test('offline catalogues render on the flat map and globe', async ({ page }, inf
   await expect(page.locator('#results button').first()).toBeVisible()
   await expect(map).toHaveAttribute('data-events', /^[1-9]\d*$/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  if (!mobile) {
+    const mapBottom=await page.locator('#inspector').evaluate(el=>el.getBoundingClientRect().bottom)
+    const listBottom=await page.locator('#results').evaluate(el=>el.getBoundingClientRect().bottom)
+    expect(Math.abs(mapBottom-listBottom)).toBeLessThan(3)
+    await expect(page.locator('#timeline')).toBeInViewport()
+  }
   await screenshot(page, mobile ? 'mobile' : 'dashboard', !!mobile)
 
   if (await map.getAttribute('data-mode') !== 'map') await page.locator('#mapFlat').click()
@@ -128,6 +134,7 @@ test('the selected event survives report navigation and reload', async ({ page }
   await page.reload()
   await expect(page.locator('#report h1')).toContainText(/Lisbon|Portugal/i)
   await expect(page.locator('#official')).toHaveAttribute('href', /^https:\/\//)
+  if (page.viewportSize().width>900) await screenshot(page,'report')
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export').click()])
   const report = JSON.parse(await readFile(await download.path(), 'utf8'))
   expect(report.event.id).toBe(id)
@@ -182,4 +189,14 @@ test('live updates show both feeds and survive a provider outage', async ({ page
   await expect(page.locator('#status')).toHaveAttribute('data-mode', 'partial')
   await expect(results).toContainText('Revised Ridge')
   await expect(results).toContainText('Test Valley Fire')
+})
+
+test('comparison pages and data notes work at the public subpath',async ({page},info)=>{
+  await page.route(url=>url.protocol==='https:',route=>route.abort())
+  for (const [route,selector] of [['sources','h1'],['comparison','#list button'],['signals','#rows button'],['revisions','#results summary']]){
+    await page.goto('./'+route+'/')
+    await expect(page.locator(selector).first()).toBeVisible()
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),route).toBe(true)
+    if(route==='comparison')await screenshot(page,info.project.name+'-comparison')
+  }
 })

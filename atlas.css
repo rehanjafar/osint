@@ -113,3 +113,13 @@ main{display:grid;grid-template-columns:100%}.context{grid-row:1}.timebox{grid-r
 footer{display:block}footer p{margin-bottom:8px}
 }
 @media(max-width:360px){#date{width:110px}.play{width:27px}.mast nav{gap:12px}.mast nav a{font-size:12px}.columns,#results button[data-id]{padding-inline:10px}}
+@media(min-width:941px){
+  #panel{contain:size;min-height:0}
+  #results{flex:1 1 0;min-height:0;overscroll-behavior:contain}
+}
+#track output{position:absolute;bottom:100%;z-index:3;white-space:nowrap;background:#182e38;color:white;padding:5px 9px;font-size:12px;pointer-events:none;transform:translateX(-50%)}
+#inspector .reading{white-space:nowrap}
+#inspector .actions a{white-space:nowrap}
+#results small{line-height:1.4}
+#results button[aria-pressed=true] small{color:#554b42}
+@media(max-width:700px){#map{height:364px}#results button[data-id]{padding-block:12px}}
