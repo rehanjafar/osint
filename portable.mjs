@@ -1,9 +1,9 @@
 // Bundle each page with its data so file URLs work without a server.
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const read = name => readFileSync('dist/'+name,'utf8')
+const read = name => readFileSync('legacy-dist/'+name,'utf8')
 mkdirSync('portable',{recursive:true})
-for (const name of ['signals.json','revisions.json']) copyFileSync('dist/'+name,'portable/'+name)
+for (const name of ['signals.json','revisions.json']) copyFileSync('legacy-dist/'+name,'portable/'+name)
 for (const [page,names] of Object.entries({
   index:['snapshot','land'], signals:['signals','land'], revisions:['revisions']
 })) {
@@ -15,7 +15,7 @@ for (const [page,names] of Object.entries({
       if(!Object.hasOwn(offlineFiles,file)) throw Error('Unknown offline data: '+file);
       return Response.json(offlineFiles[file]);
     }\n`
-  let html=read(page+'.html').replaceAll('href="./"','href="./index.html"')
+  let html=read((page==='index'?'comparison':page)+'.html').replaceAll('href="./"','href="./index.html"')
   if(page==='index'){
     const matcher=read('match.mjs').replaceAll('export function','function')
     const app=read('app.js').replace(/^import .*match\.mjs.*$/m,'')

@@ -1,4 +1,4 @@
-use faultline::compare;
+use seismicworld::compare;
 use serde_json::{json, Value};
 
 fn event(id: &str, properties: Value, lon: f64, lat: f64) -> Value {

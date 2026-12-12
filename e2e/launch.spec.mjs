@@ -20,7 +20,7 @@ if (existsSync('portable/index.html')) {
   test('the portable edition works offline from a local file', async ({ page, context }, info) => {
     test.skip(!info.project.name.startsWith('static'))
     await context.setOffline(true)
-    await page.addInitScript(() => localStorage.setItem('faultline.tour.v1', 'done'))
+    await page.addInitScript(() => localStorage.setItem('seismicworld.tour.v1', 'done'))
     await page.goto(pathToFileURL('portable/index.html').href)
     await expect(page.locator('#list button').first()).toBeVisible()
     await page.locator('#next').click()

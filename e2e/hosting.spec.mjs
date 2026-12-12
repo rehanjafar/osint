@@ -4,7 +4,7 @@ test('dashboard assets resolve beneath the deployment URL', async ({ request }, 
   const rust = info.project.name.startsWith('rust')
   const snapshot = await request.get('./snapshot.json')
   expect(snapshot.ok()).toBe(true)
-  expect(snapshot.headers()['x-faultline-api']).toBe(rust ? '1' : undefined)
+  expect(snapshot.headers()['x-seismicworld-api']).toBe(rust ? '1' : undefined)
   const { captured } = await snapshot.json()
   for (const file of ['app.js', 'match.mjs', 'tour.js']) {
     const script = await request.get('./' + file)

@@ -1,29 +1,24 @@
-# Faultline
+# SeismicWorld
 
-**Did two agencies independently report the same earthquake?**
+[**Open the live atlas**](https://rehanjafar.github.io/SeismicWorld/) · [1755 Lisbon earthquake](https://rehanjafar.github.io/SeismicWorld/report/?id=ncei-1339) · [Data and coverage](https://rehanjafar.github.io/SeismicWorld/sources/)
 
-Faultline compares USGS and EMSC earthquake records, shows how reports change between captures, and places nearby NASA hazard observations on the same map.
+Explore earthquakes on a flat map or a rotatable globe. The atlas places recent USGS and NASA observations alongside 6,195 historical earthquake records from NOAA. Every mapped observation opens a printable report with a direct link to the source record.
 
-[**Download the browser edition**](https://github.com/rehanjafar/osint/releases/latest/download/Faultline.zip) · [How matching works](docs/methods.md) · [Build and refresh](docs/development.md)
+![SeismicWorld earthquake atlas](docs/overview.jpg)
 
-Extract the ZIP and open **index.html** in a modern browser. Keep the files together. The first visit includes a four-step tour, available again under **Quick tour**. All three views work offline with the included snapshot.
+## Try one investigation
 
-![Faultline dashboard with a Pacific-centred event map, replay timeline and evidence from both catalogues](docs/overview.jpg)
+1. Choose **Lisbon 1755**. Select the offshore earthquake and open **Read full report**. Compare its reported magnitude and uncertainty with the linked NOAA record.
+2. Return to the map and advance one day. The previous earthquake leaves the map. Switch to **Year** to see other recorded earthquakes in 1755.
+3. Choose **Globe** and drag to rotate. Focus the map and use arrow keys to move, **+** and **−** to zoom, and **Home** to reset.
+4. Choose **Live** to return to current observations. **Layers & filters** separates earthquakes, wildfires, storms, volcanoes and other observations.
 
-## Follow one event
+The seven-step **Quick tour** highlights each control on the page. No account, API key or installation is required.
 
-Search the event log for **Reykjanes Ridge**. On 12 December 2026, two captures about 18 minutes apart recorded a change in the evidence.
+## Reading the record
 
-| First capture · 15:59 UTC | Second capture · 16:17 UTC |
-| --- | --- |
-| EMSC credited GSRAS. The USGS feed did not yet include this event. | EMSC credited NEIC. USGS added event `us7000u5uz` at the same coordinates as the revised EMSC record. |
+The historical archive starts in 1300 and covers significant earthquakes only. Reports with unknown days appear only in broader views. Older regions and periods are unevenly documented. An empty map is not proof that no event occurred.
 
-Open **Revisions** and search for `20261212_0000168` to inspect the EMSC edits. The dashboard now marks the pair **Shared origin likely**. Counting the two listings as independent confirmation would overstate the evidence.
+The browser checks the rolling USGS and NASA feeds every five minutes while the atlas is visible. The status indicator distinguishes live results from cached or bundled observations. Use official warning services for emergency information.
 
-## Explore the snapshot
-
-- **Overview** compares 95 USGS earthquakes against 500 EMSC reports. Reduce the radius from 80 km to 5 km and watch the unpaired count rise from 2 to 65.
-- **Hazard signals** places 140 NASA observations alongside the earthquake catalogue. Three fall within 500 km and 72 hours of a listed quake. Proximity alone cannot explain a cause.
-- **Revisions** separates newly listed and removed events from field-level corrections. Replay follows earthquake origin times. The captures show when a change was observed.
-
-The download contains a dated snapshot. It does not provide emergency alerts or refresh automatically.
+[Compare agency reports](https://rehanjafar.github.io/SeismicWorld/comparison/) · [Inspect revisions](https://rehanjafar.github.io/SeismicWorld/revisions/) · [Matching methodology](docs/methods.md) · [Development](docs/development.md)

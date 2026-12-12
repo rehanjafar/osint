@@ -1,46 +1,49 @@
-# Development
+# SeismicWorld development
 
-For the packaged app, [download the ZIP](https://github.com/rehanjafar/osint/releases/latest/download/Faultline.zip) and open the extracted index.html. Contributor commands run from the repository root with current stable Rust, Cargo, Node 24 and curl.
+The public site is [SeismicWorld](https://rehanjafar.github.io/SeismicWorld/). Use current stable Rust, Cargo and Node 24 for development. Run commands from the repository root.
 
-## Serve
+## Start the site
 
 ```sh
-cargo run --locked -- serve
+node build.mjs && cargo run --locked -- serve
 ```
 
-Open the address printed by the server. Pass a port after `serve` to override the default. The API binds to IPv4 loopback. Hosted investigation links include event ID, capture timestamp, filters and replay cutoff. A file link is specific to the local machine.
+Open the address printed by the server. The static site reads USGS and NASA directly. The server also exposes the saved USGS/EMSC comparison under `/api/events` and capture changes under `/api/revisions`. The GitHub Pages build uses browser matching on the same frozen comparison data.
 
-| Request | Response |
-| --- | --- |
-| GET `/api/events?radius=80` | USGS reports with potential counterparts and status. Radius spans 0–500 km. Optional cutoff is inclusive Unix milliseconds. |
-| GET `/api/revisions` | Provider changes between the most recent two captures. |
-| GET `/signals.json` | Last generated hazard observations and proximity matches. |
+## Reproduce the archive
 
-## Update and package
+```sh
+cargo run --locked --example historical
+gzip -cn historical.json > historical.gz
+node build.mjs
+```
+
+The Rust importer reads the NOAA catalogue in pages. Inspect the mapped total, omitted coordinates, precision and capture dates before publishing a new archive. Update the coverage page and README when the totals change. The client decompresses historical.gz using DecompressionStream.
+
+## Refresh the separate comparison sample
 
 ```sh
 cargo run --locked -- refresh
 cargo run --locked --example signals
-cargo run --locked --example export
-node portable.mjs
+cargo run --locked -- revisions > revisions.json
+node build.mjs
 ```
 
-Refresh fetches USGS and EMSC and archives local captures under `archive/`. The next command updates NASA observations. Export checks that the earthquake and hazard analyses refer to the same capture. The web bundle goes to `dist/` and the offline bundle to `portable/`. Rebuild both after changes.
+Local captures stay in archive/. Preserve an original copy before replacing a checked-in snapshot. The sensitivity example compares association thresholds across the same records.
 
-For the checked-in capture, reproduce the hazard analysis offline with `cargo run --locked --example signals -- examples/eonet.json`. Inspect catalogue changes with `cargo run --locked -- revisions` or compare radii with `cargo run --locked --example sensitivity`.
-
-## Verify
+## Verify and publish
 
 ```sh
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked --all-targets
 cargo build --locked
+node build.mjs
+node --test catalog.test.mjs feeds.test.mjs
 node test.mjs && node smoke.mjs
-cargo run --locked --example export && node portable.mjs
 npm ci
 npx playwright install chromium --only-shell
 npm run test:e2e
 ```
 
-GitHub Actions checks the Rust service, a static project subpath and offline files. Successful main builds publish the tested archive as a versioned release.
+Use a clean build directory for publication. Copy only the generated dist contents to the SeismicWorld directory of the portfolio repository, review that isolated diff and verify the public routes after merge. The legacy portable exporter packages the frozen comparison only.

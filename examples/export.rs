@@ -1,4 +1,4 @@
-//! Build the public files in dist/ with `cargo run --locked --example export`.
+//! Build the public files in legacy-dist/ with `cargo run --locked --example export`.
 #[allow(dead_code)]
 #[path = "../src/history.rs"]
 mod history;
@@ -7,7 +7,7 @@ use serde_json::Value;
 use std::{error::Error, fs, path::Path};
 
 const FILES: &[&str] = &[
-    "index.html",
+    "comparison.html",
     "app.js",
     "tour.js",
     "style.css",
@@ -48,12 +48,12 @@ fn export(root: &Path, revisions: &Value) -> Result<(), Box<dyn Error>> {
         assets.push((name, bytes));
     }
 
-    let out = root.join("dist");
+    let out = root.join("legacy-dist");
     if !out.try_exists()? {
         fs::create_dir(&out)?;
     }
     if !out.symlink_metadata()?.is_dir() {
-        return Err("Expected dist/ to be a directory".into());
+        return Err("Expected legacy-dist/ to be a directory".into());
     }
     // Refuse to publish or delete unrelated files left in an existing output directory.
     for item in fs::read_dir(&out)? {
@@ -61,7 +61,11 @@ fn export(root: &Path, revisions: &Value) -> Result<(), Box<dyn Error>> {
         if !file.file_type()?.is_file()
             || !FILES.contains(&file.file_name().to_string_lossy().as_ref())
         {
-            return Err(format!("Unexpected entry in dist/: {}", file.path().display()).into());
+            return Err(format!(
+                "Unexpected entry in legacy-dist/: {}",
+                file.path().display()
+            )
+            .into());
         }
     }
     for (name, bytes) in assets {
@@ -72,7 +76,7 @@ fn export(root: &Path, revisions: &Value) -> Result<(), Box<dyn Error>> {
 
 fn main() -> Result<(), Box<dyn Error>> {
     export(Path::new("."), &history::revisions()?)?;
-    println!("Exported {} public files to dist/", FILES.len());
+    println!("Exported {} public files to legacy-dist/", FILES.len());
     Ok(())
 }
 
@@ -84,7 +88,7 @@ mod tests {
     #[test]
     fn includes_only_public_files_and_uses_the_current_diff() {
         let root = std::env::temp_dir().join(format!(
-            "faultline-export-{}-{}",
+            "seismicworld-export-{}-{}",
             std::process::id(),
             chrono::Utc::now().timestamp_micros()
         ));
@@ -96,7 +100,7 @@ mod tests {
         fs::write(root.join("private.txt"), "local only").unwrap();
         let diff = json!({"to":"2026-01-01T00:00:00Z","from":null});
         export(&root, &diff).unwrap();
-        let out = root.join("dist");
+        let out = root.join("legacy-dist");
         assert_eq!(fs::read_dir(&out).unwrap().count(), FILES.len());
         assert!(!out.join("private.txt").exists());
         assert!(!out.join("archive").exists());

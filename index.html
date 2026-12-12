@@ -1,148 +1,55 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101416">
-  <title>Faultline · Seismic intelligence</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
-  <script defer src="./tour.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SeismicWorld · Earthquake and hazard atlas</title>
+<meta name="theme-color" content="#0b131f">
+<meta name="description" content="Explore earthquakes since 1300, compare current natural hazards and read source-linked event reports.">
+<link rel="stylesheet" href="./atlas.css">
+<link rel="stylesheet" href="./world-map.css">
+<link rel="stylesheet" href="./guide.css">
+<script type="module" src="./atlas.js"></script>
 </head>
 <body>
-  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
-    <symbol id="right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
-    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
-    <symbol id="focus" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="2"/></symbol>
-    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
-    <symbol id="pause" viewBox="0 0 24 24"><path d="M7 4v16m10-16v16" stroke-width="4"/></symbol>
-    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
-    <symbol id="link" viewBox="0 0 24 24"><path d="M9 15l6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3m-4 4-2 2a5 5 0 0 1-7-7l3-3"/></symbol>
-  </svg>
-  <header>
-    <div class="shell top">
-      <a class="brand" href="#overview" aria-label="Faultline home">
-        <svg viewBox="0 0 48 30" aria-hidden="true"><path d="M1 15h8l4-8 5 17L24 2l5 26 5-18 4 9 3-4h6"/></svg>
-        Faultline
-      </a>
-      <nav aria-label="Explore"><a href="#overview" aria-current="page">Overview</a><a href="#events">Event log</a><a id="signals" href="./signals.html">Hazard signals</a><a id="revisions" href="./revisions.html">Revisions</a></nav>
-      <span class="snapshot"><svg><use href="#clock"/></svg><span id="capture">Loading snapshot…</span></span>
-      <button id="tour">Quick tour</button>
-      <button id="learn"><svg><use href="#book"/></svg>Methodology</button>
-    </div>
-  </header>
-  <main class="shell" id="overview">
-    <div class="intro">
-      <div>
-        <h1>Seismic overview</h1>
-        <p>USGS and EMSC catalogue comparison <span>·</span> M4.5+ <span>·</span> 7 days</p>
-      </div>
-      <div class="settings">
-        <label for="radius">Match radius</label>
-        <input id="radius" type="range" min="5" max="150" step="5" value="80">
-        <output id="radiusText" for="radius">80 km</output>
-        <span title="Maximum difference in origin times">±60 s</span>
-      </div>
-    </div>
-    <p id="notice" role="status">Loading catalogues…</p>
-    <div id="changed" hidden role="status"><span id="warning"></span> <a href="./">Open full snapshot</a></div>
-    <div id="desk" hidden>
-      <section id="filters" aria-label="Filter by pairing status"></section>
-      <div class="workspace">
-        <div class="geo">
-          <div class="map">
-            <svg id="world" viewBox="0 0 1200 600" aria-label="Earthquake epicentres on a Pacific-centred world map. Select an event on the map or in the event log.">
-              <defs>
-                <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#527079"/></pattern>
-                <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M0 100V0H100" fill="none" stroke="#36525b" stroke-width="1.3" opacity=".45"/></pattern>
-                <path id="land"/>
-              </defs>
-              <g id="plane">
-                <g class="continents">
-                  <use href="#land"/><use href="#land" x="1200"/>
-                  <use href="#land" fill="url(#dots)"/><use href="#land" x="1200" fill="url(#dots)"/>
-                </g>
-                <path fill="url(#grid)" d="M0 0h1200v600H0z"/>
-                <path d="M0 300h1200" stroke="#657a83" stroke-width="1" stroke-dasharray="5 6" opacity=".6"/>
-                <g class="geoLabels">
-                  <text x="163" y="260">AFRICA</text><text x="360" y="155">ASIA</text>
-                  <text x="545" y="394">AUSTRALIA</text><text x="940" y="132">NORTH AMERICA</text>
-                  <text x="1103" y="346">SOUTH<tspan x="1103" dy="18">AMERICA</tspan></text>
-                  <text class="water" x="764" y="275">PACIFIC OCEAN</text>
-                  <text class="water" x="328" y="385">INDIAN OCEAN</text>
-                </g>
-              </g>
-              <g id="points"></g>
-            </svg>
-            <div class="mapTools">
-              <button id="zoomIn" aria-label="Zoom in">+</button>
-              <button id="zoomOut" aria-label="Zoom out">−</button>
-              <button id="fit" aria-label="Reset map"><svg><use href="#focus"/></svg></button>
-            </div>
-            <span class="mapScale">Magnitude <i></i>4.5<i></i>5.0<i></i>5.5+</span>
-          </div>
-          <section class="replay" aria-label="Event time replay">
-            <button id="toggle" aria-label="Play event replay"><svg><use href="#play"/></svg></button>
-            <div class="track">
-              <div class="between"><b>Event replay</b><output for="scrub" id="current"></output></div>
-              <div class="histogram">
-                <div id="bars" aria-hidden="true"></div>
-                <input type="range" id="scrub" aria-label="Event time cutoff in UTC" aria-describedby="replayHelp">
-                <output id="bin" hidden></output>
-              </div>
-              <div id="days" aria-hidden="true"></div>
-            </div>
-            <button id="end" title="Show the complete snapshot">End</button>
-          </section>
-        </div>
-        <aside id="evidence" aria-label="Event evidence">
-          <div class="between heading">
-            <h2>Event evidence</h2>
-            <div class="pagination"><span id="counter"></span>
-              <button id="prev" aria-label="Previous event"><svg><use href="#left"/></svg></button>
-              <button id="next" aria-label="Next event"><svg><use href="#right"/></svg></button>
-            </div>
-          </div>
-          <div id="detail" aria-live="polite"></div>
-          <div class="share">
-            <span id="shareStatus" role="status"></span>
-            <button id="copyLink" title="Copy this event, replay time and filters"><svg><use href="#link"/></svg>Copy link</button>
-          </div>
-          <input id="shareURL" type="text" aria-label="Investigation link" readonly hidden>
-        </aside>
-      </div>
-      <section id="events">
-        <div class="toolbar">
-          <h2>Event log <span id="count"></span></h2>
-          <label class="search"><svg><use href="#search"/></svg><input type="search" id="query" placeholder="Search places or IDs" aria-label="Search events by place or report ID"></label>
-          <select id="magnitude" aria-label="Minimum magnitude">
-            <option value="4.5">M4.5+</option><option value="5">M5.0+</option><option value="5.5">M5.5+</option><option value="6">M6.0+</option>
-          </select>
-          <select id="sort" aria-label="Sort events">
-            <option value="new">Newest first</option><option value="old">Oldest first</option><option value="mag">Largest first</option>
-          </select>
-        </div>
-        <div class="row labels"><span>Origin time · UTC</span><span>Mag.</span><span>USGS location</span><span>Depth</span><span>Pairing status</span><span>Distance</span><span>Time diff.</span></div>
-        <div id="list"></div>
-      </section>
-      <footer>Land by <a href="https://www.naturalearthdata.com/">Natural Earth</a> · For exploratory analysis only.</footer>
-    </div>
-  </main>
-  <dialog id="method" aria-labelledby="about">
-    <form method="dialog" class="between"><h2 id="about">Methodology</h2><button aria-label="Close">×</button></form>
-    <h3>Catalogues</h3>
-    <p id="inventory"></p>
-    <p><a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson">USGS weekly feed ↗</a> · <a href="https://www.seismicportal.eu/">EMSC Seismic Portal ↗</a></p>
-    <h3>How reports are paired</h3>
-    <p>Each USGS event is compared with EMSC reports within 60 seconds of its origin time. The radius limits great-circle distance between epicentres. Depth and magnitude are shown for context. Magnitude scales may differ.</p>
-    <div id="definitions"></div>
-    <h3>Reading the replay</h3>
-    <p id="replayHelp">The bars count USGS events across the full snapshot. The slider limits both catalogues by event origin time in UTC. Use the arrow keys to move by one hour. This cannot reconstruct publication times or earlier revisions. Search, magnitude and status filters change the map and log after pairing.</p>
-    <h3>Investigation links</h3>
-    <p>Copy link saves the event, report, search, filters, sort order and replay time in a URL. It opens against the snapshot available at that address. A warning appears if the snapshot changed. Local addresses work only where the same server is running.</p>
-    <p>Use this for exploration only. For emergency guidance, consult local authorities.</p>
-  </dialog>
-</body>
-</html>
+<header class="mast">
+<a href="./" class="brand" aria-label="SeismicWorld home"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="20" cy="20" r="17"/><path d="M3 20h7l3-6 4 13 5-19 4 23 3-11h8"/><path opacity=".5" d="M11 8q-10 14 3 26M27 5q13 12 3 29"/></svg>Seismic<span>World</span></a>
+<nav><a href="./" aria-current="page">Atlas</a><a href="./sources/">Data &amp; coverage</a><a href="./comparison/">Compare reports</a></nav>
+<button class="tool" id="tour">Quick tour</button>
+</header>
+<main>
+<div class="context">
+<div><div class="kicker">GLOBAL OBSERVATIONS &nbsp; / &nbsp; UTC</div><h1 id="title">Earthquake atlas</h1></div>
+<div class="feed"><div><span id="status" role="status" data-mode="loading">Connecting to feeds…</span><small id="updated"></small></div><button id="live" class="primary" title="Refresh current observations and return to today">↻ &nbsp;Live</button></div>
+</div>
+<div class="layout">
+<section class="visual" aria-label="Geographic and time controls">
+<div id="map"></div>
+<div class="timebox">
+<div class="controls">
+<button id="play" class="tool play" title="Play from the selected period" aria-label="Play timeline">▶</button>
+<div class="stepper"><button id="prev" aria-label="Previous period">‹</button><input type="date" id="date" min="1300-01-01" aria-label="UTC date"><button id="next" aria-label="Next period">›</button></div>
+<select id="scale" aria-label="Time window"><option value="day">Day</option><option value="month">Month</option><option value="year">Year</option><option value="century">Century</option></select>
+<span id="period"></span>
+</div>
+<div id="track"><canvas aria-hidden="true" id="activity"></canvas><input id="timeline" type="range" min="0" step="1" aria-label="Explore time"></div>
+<div class="axis"><span id="first"></span><span id="histLabel">Recorded events</span><span id="last"></span></div>
+<div class="eras" aria-label="Jump to a date"><button data-year="1300">1300s</button><button data-year="1400">1400s</button><button data-year="1500">1500s</button><button data-date="1755-11-01">Lisbon 1755</button><button data-date="1906-04-18">San Francisco 1906</button><button data-date="2011-03-11">Japan 2011</button><button id="now">Today</button></div>
+</div>
+</section>
+<aside id="panel">
+<div class="filters"><div><strong id="count">—</strong> <span id="noun">events</span></div>
+<details id="layers"><summary>Layers &amp; filters</summary><div class="choices">
+<fieldset><legend>Event types</legend><div id="kinds"></div></fieldset>
+<label>Minimum magnitude<select id="minmag"><option value="">All magnitudes</option><option>2.5</option><option>4.5</option><option>5</option><option>6</option><option>7</option></select></label>
+<button id="clear" class="tool">Reset filters</button>
+</div></details></div>
+<section id="inspector" aria-label="Selected event"></section>
+<div class="search"><input id="query" type="search" placeholder="Search this period" aria-label="Search this period"><select id="sort" aria-label="Sort records"><option value="new">Latest</option><option value="big">Largest</option></select></div>
+<div id="results" aria-label="Matching records"></div>
+</aside>
+</div>
+<footer><p id="coverage"></p><a href="./sources/">Coverage notes ↗</a></footer>
+</main>
+<noscript>Enable JavaScript to explore the atlas.</noscript>
+</body></html>

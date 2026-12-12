@@ -1,7 +1,7 @@
 (() => {
   const launch = document.getElementById('tour')
   if (!launch) return
-  const storageKey = 'faultline.tour.v1'
+  const storageKey = 'seismicworld.tour.v1'
   const steps = [
     ['01', 'Pick an earthquake', 'Select a dot on the map or search the event log by place. The evidence panel shows the USGS report and any nearby EMSC reports.', 'Try the largest event first.'],
     ['02', 'Check who reported it', 'Two catalogues can credit the same agency. “Shared origin likely” flags that overlap. A candidate is a possible match, not independent confirmation.', 'Reduce the radius to see which matches hold up.'],
