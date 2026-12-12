@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snapshot revisions</title>
+<style>
+:root {
+  color-scheme:dark;
+  --panel:#141a1e; --line:#2a343a; --muted:#9aa9b1; --mint:#75e8c8;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  background:#0d1114; color:#edf2f2;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body, h1, h2, p {margin:0}
+main, nav {width:min(92%,1100px); margin:auto}
+header {background:#101518; border-bottom:1px solid var(--line)}
+nav, .tools, .dates {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+nav {min-height:66px; font-size:13px}
+a {color:var(--mint); text-decoration:none}
+a:hover {text-decoration:underline}
+nav a:first-child {margin-right:auto; color:inherit}
+button, input, select {
+  font:inherit; font-size:13px; color:inherit; background:var(--panel);
+  border:1px solid var(--line); border-radius:7px; padding:8px 12px;
+}
+button, select, summary {cursor:pointer}
+button:hover, summary:hover {background:#202b30}
+:focus-visible {outline:2px solid var(--mint); outline-offset:2px}
+h1 {margin:28px 0 5px; font-size:clamp(26px,2.4vw,36px); font-weight:550; letter-spacing:-1px}
+h2 {font-size:19px; font-weight:550}
+p, .dates, #count {color:var(--muted); font-size:13px}
+.dates {margin:24px 0}
+time {display:block; color:#edf2f2; font:14px/1.8 var(--mono)}
+.dates b {color:var(--mint); font-size:20px; margin:0 12px}
+.panel, #kinds {background:var(--panel); border:1px solid var(--line); border-radius:10px}
+#kinds {display:grid; grid-template-columns:repeat(4,1fr); margin-bottom:16px}
+#kinds button {
+  display:flex; justify-content:space-between; align-items:center; padding:15px;
+  border:0; border-radius:8px; gap:8px;
+}
+#kinds [aria-pressed=true] {background:#1b2e2b; box-shadow:inset 0 -2px var(--mint)}
+#kinds strong {font:21px var(--mono)}
+.added {color:var(--mint)}
+.removed {color:#ffb376}
+.changed {color:#9ec5ff}
+.tools {padding:14px}
+input {flex:1; min-width:150px; background:#0d1114}
+#count {margin-left:auto}
+.row {
+  display:grid; grid-template-columns:85px 85px minmax(145px,1fr) 2fr;
+  align-items:center; gap:12px; padding:13px 16px; border-top:1px solid var(--line);
+  font-size:13px; overflow-wrap:anywhere;
+}
+.row span:last-child {color:var(--muted)}
+summary {list-style:none}
+summary::-webkit-details-marker {display:none}
+summary span:last-child::before {content:"▸ "; color:var(--mint)}
+details[open] summary span:last-child::before {content:"▾ "}
+table {width:100%; table-layout:fixed; background:#101518; border-collapse:collapse; text-align:left}
+th, td {overflow-wrap:anywhere; vertical-align:top; padding:8px 16px; border-top:1px solid var(--line)}
+th {font:12px sans-serif; color:var(--muted)}
+td, code {font:13px/1.6 var(--mono)}
+th:first-child {width:22%}
+td:last-child {color:var(--mint)}
+#message, #none {text-align:center; padding:42px 16px}
+#message p {max-width:46ch; margin:10px auto 18px}
+#command {display:block; width:fit-content; margin:16px auto; color:var(--mint); padding:10px 16px; background:#0d1114; border-radius:6px}
+#none button {margin-left:10px}
+.note {margin:16px 0 36px}
+@media(max-width:650px) {
+  .dates {display:grid; gap:6px}
+  .dates b {display:none}
+  #kinds {grid-template-columns:1fr 1fr}
+  #kinds button {padding:10px}
+  .tools {gap:8px}
+  input {flex-basis:100%}
+  .row {grid-template-columns:64px 1fr; gap:6px; padding:12px}
+  th, td {padding:8px; font-size:12px}
+  th:first-child {width:27%}
+}
+</style>
+</head>
+<body>
+<header>
+  <nav>
+    <a href="./">← Overview</a>
+    <a href="./api/revisions">View JSON ↗</a>
+    <button id="reload" type="button">Reload</button>
+  </nav>
+</header>
+<main>
+  <h1>Snapshot revisions</h1>
+  <p>Compare the two latest captures by event ID within each catalogue.</p>
+  <div id="dates" class="dates" hidden>
+    <div id="previous">Previous capture <time id="from"></time></div>
+    <b id="arrow" aria-hidden="true">→</b>
+    <div>Latest capture <time id="to"></time></div>
+  </div>
+  <section class="panel" id="message" role="status">
+    <h2 id="title">Loading revisions…</h2>
+    <p id="description"></p>
+    <code id="command" hidden>cargo run -- refresh</code>
+  </section>
+  <section id="explorer" aria-label="Catalogue revisions" hidden>
+    <div id="kinds" role="group" aria-label="Filter by revision type"></div>
+    <div class="panel">
+      <div class="tools">
+        <input id="search" type="search" placeholder="Search IDs, fields or values" aria-label="Search IDs, fields or values">
+        <select id="source" aria-label="Catalogue">
+          <option value="">Both catalogues</option>
+          <option>USGS</option>
+          <option>EMSC</option>
+        </select>
+        <span id="count" role="status"></span>
+      </div>
+      <div id="results"></div>
+      <p id="none" hidden>No matching reports. <button id="clear">Clear filters</button></p>
+    </div>
+    <p class="note">Open a changed report to compare the original field values. Coordinates follow each source’s longitude, latitude and vertical convention. A report can leave a rolling feed as it ages out or falls below the magnitude threshold.</p>
+  </section>
+</main>
+<script type="module">
+const byId = id => document.getElementById(id)
+const types = {all:'All reports', changed:'Changed', added:'Added', removed:'Removed'}
+let records = []
+let kind = 'all'
+
+function element(tag, value, style) {
+  const node = document.createElement(tag)
+  if (value !== undefined) node.textContent = value
+  if (style) node.className = style
+  return node
+}
+
+function report({source, type, id, fields}) {
+  const row = element(fields ? 'summary' : 'div', undefined, 'row')
+  row.append(element('span', source), element('span', types[type], type), element('code', id))
+  if (!fields) {
+    row.append(element('span', type === 'added' ? 'Only in latest capture' : 'Only in previous capture'))
+    return row
+  }
+  row.append(element('span', Object.keys(fields).join(', ')))
+  const details = element('details')
+  const table = element('table')
+  const header = table.createTHead().insertRow()
+  for (const name of ['Field','Before','After']) header.append(element('th', name))
+  const body = table.createTBody()
+  for (const [name, values] of Object.entries(fields)) {
+    const tr = body.insertRow()
+    tr.insertCell().textContent = name
+    for (const key of ['before','after']) tr.insertCell().textContent = JSON.stringify(values[key])
+  }
+  details.append(row, table)
+  return details
+}
+
+function render() {
+  const query = byId('search').value.trim().toLowerCase()
+  const source = byId('source').value
+  const matches = records.filter(r => (!source || source === r.source) && r.text.includes(query))
+  for (const button of byId('kinds').children) {
+    const type = button.value
+    button.setAttribute('aria-pressed', String(type === kind))
+    button.lastChild.textContent = type === 'all' ? matches.length : matches.filter(r => r.type === type).length
+  }
+  const visible = matches.filter(r => kind === 'all' || kind === r.type)
+  byId('results').replaceChildren(...visible.map(report))
+  byId('count').textContent = visible.length + (visible.length === 1 ? ' report' : ' reports')
+  byId('none').hidden = visible.length !== 0
+}
+
+for (const [type, label] of Object.entries(types)) {
+  const button = element('button', label)
+  button.value = type
+  button.append(element('strong', '', type))
+  button.onclick = () => { kind = type; render() }
+  byId('kinds').append(button)
+}
+byId('source').onchange = byId('search').oninput = render
+byId('clear').onclick = () => {
+  kind = 'all'
+  byId('source').value = byId('search').value = ''
+  render()
+  byId('search').focus()
+}
+byId('reload').onclick = () => location.reload()
+
+function showDate(id, timestamp) {
+  const time = byId(id)
+  time.dateTime = time.title = timestamp
+  time.textContent = new Date(timestamp).toISOString().slice(0,19).replace('T',' ') + ' UTC'
+}
+
+async function load() {
+  const response = await fetch('./api/revisions', {cache:'no-store'})
+  if (!response.ok) throw new Error('Unavailable')
+  const data = await response.json()
+  showDate('to', data.to)
+  byId('previous').hidden = byId('arrow').hidden = !data.from
+  if (data.from) showDate('from', data.from)
+  byId('dates').hidden = false
+  for (const [source, feed] of [['USGS', data.us], ['EMSC', data.eu]]) {
+    for (const type of ['changed','added','removed']) {
+      for (const entry of feed[type]) {
+        const {id, fields} = type === 'changed' ? entry : {id: entry}
+        const text = [id, ...Object.entries(fields || {}).map(([key, pair]) =>
+          [key, JSON.stringify(pair.before), JSON.stringify(pair.after)].join(' ')
+        )].join(' ').toLowerCase()
+        records.push({source, type, id, fields, text})
+      }
+    }
+  }
+  if (!data.from || !records.length) {
+    byId('title').textContent = data.from ? 'No changes between captures' : 'One capture so far'
+    byId('description').textContent = data.from
+      ? 'The reports in both catalogues are unchanged. To compare a later capture, run this command in the project directory and reload.'
+      : 'Run this command in the project directory to archive the current snapshot and fetch both catalogues again. Then reload to see what changed.'
+    byId('command').hidden = false
+    return
+  }
+  render()
+  byId('message').hidden = true
+  byId('explorer').hidden = false
+}
+
+load().catch(() => {
+  byId('title').textContent = 'Revisions unavailable'
+  byId('description').textContent = 'Check that the snapshot and archive are readable. Start the local server with cargo run -- serve and open this page through that server.'
+})
+</script>
+</body>
+</html>
