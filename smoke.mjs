@@ -4,12 +4,12 @@ import {once} from 'node:events'
 import {compare} from './match.mjs'
 import data from './snapshot.json' with {type:'json'}
 
-const proc = spawn('./target/debug/faultline',['serve','0'],{stdio:['ignore','pipe','inherit']})
+const proc = spawn('./target/debug/seismicworld',['serve','0'],{stdio:['ignore','pipe','inherit']})
 const timer = setTimeout(()=>proc.kill(),30000)
 try {
   const [line] = await once(proc.stdout,'data')
   const url = line.toString().trim().split(' ').at(-1)
-  for (const path of ['/','/style.css','/app.js','/land.json','/match.mjs','/snapshot.json','/api/revisions','/revisions.html']) {
+  for (const path of ['/','/style.css','/app.js','/land.json','/match.mjs','/snapshot.json','/api/revisions','/revisions/','/report/','/sources/','/comparison/','/historical.gz']) {
     const res=await fetch(url+path)
     assert.equal(res.status,200,path)
     assert((await res.text()).length)

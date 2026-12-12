@@ -55,7 +55,7 @@ function source(name, url) {
 async function json(url) {
   const response = await fetch(url)
   if (!response.ok) throw new Error(response.statusText)
-  if (url==='./snapshot.json') api = response.headers?.get('X-Faultline-API')==='1'
+  if (url==='./snapshot.json') api = response.headers?.get('X-SeismicWorld-API')==='1'
   return response.json()
 }
 

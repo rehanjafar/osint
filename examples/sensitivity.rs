@@ -1,5 +1,5 @@
 //! Run with `cargo run --example sensitivity -- [snapshot.json]`.
-use faultline::compare;
+use seismicworld::compare;
 use serde_json::Value;
 use std::{
     collections::BTreeMap,

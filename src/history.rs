@@ -258,7 +258,7 @@ mod tests {
     #[test]
     fn detects_changes_per_provider_and_preserves_the_original() {
         let root = std::env::temp_dir().join(format!(
-            "faultline-{}-{}",
+            "seismicworld-{}-{}",
             std::process::id(),
             Utc::now().timestamp_micros()
         ));

@@ -99,15 +99,15 @@ test('timeline covers 1300, the Lisbon earthquake, and the current catalogue', a
   await expect(page.locator('#results')).toContainText(/Lisbon|Portugal/i)
   await timeline.press('ArrowRight')
   await expect(date).toHaveValue('1755-11-02')
+  await page.locator('#play').click()
+  await expect(date).not.toHaveValue('1755-11-02')
+  await page.getByRole('button', { name: 'Pause timeline' }).click()
   for (const unit of ['month', 'year', 'century']) {
     await scale.selectOption(unit)
     await expect(scale).toHaveValue(unit)
   }
-  await page.locator('#layers summary').click()
-  await expect(page.locator('#layers')).toHaveJSProperty('open', true)
-  await page.locator('#layers summary').click()
   await page.locator('#live').click()
-  await expect(date).toHaveValue(/^20\d\d-/)
+  await expect(date).toHaveValue(now.toISOString().slice(0, 10))
   await expect(page.locator('#status')).toHaveAttribute('data-mode', 'offline')
 })
 
@@ -159,6 +159,13 @@ test('live updates show both feeds and survive a provider outage', async ({ page
   await expect(results).toContainText('Test Ridge')
   await expect(results).toContainText('Test Valley Fire')
 
+  await page.locator('#layers summary').click()
+  await page.locator('#kinds input[value="wildfire"]').uncheck()
+  await expect(results).not.toContainText('Test Valley Fire')
+  await expect(page.locator('#map')).toHaveAttribute('data-events', '1')
+  await page.locator('#clear').click()
+  await page.locator('#layers summary').click()
+  await expect(page.locator('#map')).toHaveAttribute('data-events', '2')
   await page.locator('#query').fill('Ridge')
   await expect(results).toContainText('Test Ridge')
   await expect(results).not.toContainText('Test Valley Fire')
