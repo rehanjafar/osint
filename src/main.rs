@@ -40,15 +40,15 @@ fn route(url: &str) -> Reply {
                 faultline::compare(&data, radius, cutoff).to_string(),
             );
         }
-        "/api/revisions" => {
+        "/api/revisions" | "/revisions.json" => {
             return history::revisions()
                 .map(|v| (200, JSON, v.to_string()))
                 .unwrap_or_else(|_| failure())
         }
-        "/" | "/index.html" | "/revisions.html" => "text/html; charset=utf-8",
+        "/" | "/index.html" | "/revisions.html" | "/signals.html" => "text/html; charset=utf-8",
         "/style.css" => "text/css",
-        "/app.js" | "/match.mjs" => "text/javascript",
-        "/snapshot.json" | "/land.json" => JSON,
+        "/tour.js" | "/app.js" | "/match.mjs" => "text/javascript",
+        "/snapshot.json" | "/land.json" | "/signals.json" => JSON,
         _ => return (404, "text/plain", "Not found".into()),
     };
     let file = if path == "/" {
@@ -87,6 +87,7 @@ fn main() -> Result<(), String> {
         let _ = req.respond(
             Response::from_string(body)
                 .with_status_code(status)
+                .with_header(Header::from_bytes("X-Faultline-API", "1").unwrap())
                 .with_header(Header::from_bytes("Content-Type", mime).unwrap())
                 .with_header(Header::from_bytes("Cache-Control", "no-store").unwrap()),
         );

@@ -214,6 +214,15 @@ fn compare_latest(root: &Path) -> io::Result<Value> {
         }
         None => None,
     };
+    // A static release includes the diff, while raw history stays local.
+    // Never show the bundled diff against a different capture.
+    let bundled = root.join("revisions.json");
+    if old.is_none() && bundled.try_exists()? {
+        let saved: Value = serde_json::from_slice(&fs::read(bundled)?)?;
+        if saved["to"] == current["captured"] {
+            return Ok(saved);
+        }
+    }
     let mut result =
         json!({"from": old.as_ref().map(|v| &v["captured"]), "to": current["captured"]});
     for source in ["us", "eu"] {
@@ -277,6 +286,9 @@ mod tests {
             ]})
         );
         assert_eq!(diff["eu"], json!({"added": [],"removed": [],"changed": []}));
+        let bundle = root.join("revisions.json");
+        fs::write(&bundle, serde_json::to_vec(&initial).unwrap()).unwrap();
+        assert_eq!(compare_latest(&root).unwrap(), diff);
         assert!(publish(&first, b"other", true).is_err());
         assert_eq!(fs::read(&first).unwrap(), original);
         let bytes = fs::read(&live).unwrap();
@@ -284,6 +296,10 @@ mod tests {
         data["eu"]["features"] = json!([]);
         assert!(save(&root, &data).is_err());
         assert_eq!(fs::read(&live).unwrap(), bytes);
+        fs::remove_dir_all(root.join("archive")).unwrap();
+        assert!(compare_latest(&root).unwrap()["from"].is_null());
+        fs::write(&bundle, serde_json::to_vec(&diff).unwrap()).unwrap();
+        assert_eq!(compare_latest(&root).unwrap(), diff);
         fs::remove_dir_all(root).unwrap();
     }
 
