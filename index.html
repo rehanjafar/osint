@@ -1,0 +1,80 @@
+<!doctype html>
+<meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Faultline / Seismic evidence</title>
+<style>
+body{margin:4vw auto;width:92%;max-width:1300px;background:#091415;color:#eff3e5;font:14px/1.6 system-ui}
+header,section{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header,small,select,label,a{font:12px monospace;color:#ace4cb;letter-spacing:.05em}
+h1{font-size:clamp(32px,5vw,66px);letter-spacing:-.055em;margin:16px 0;font-weight:500}
+main{display:grid;grid-template-columns:2.6fr 1fr;border:1px solid #304341;margin-bottom:20px}
+svg{width:100%;background:linear-gradient(#19303166 1px,transparent 1px),linear-gradient(90deg,#19303166 1px,transparent 1px);background-size:8.333% 16.666%;align-self:center}
+aside{background:#112122;padding:20px;overflow:auto;max-height:420px}
+button,select{background:#102122;color:inherit;padding:12px;border:1px solid #304341;cursor:pointer}
+button{display:grid;grid-template-columns:80px 1fr 32%;width:100%;text-align:left;font:inherit;border-width:0 0 1px}
+button:hover,button.active{background:#22403b}
+circle{cursor:pointer;stroke:#091415;stroke-width:.3}
+input{accent-color:#a9f6ce;vertical-align:middle}
+#list{max-height:330px;overflow:auto;margin-top:14px}
+b{color:#ffbc79}
+@media(max-width:760px){main{grid-template-columns:1fr}button{grid-template-columns:55px 1fr 31%}}
+</style>
+<header>◉ FAULTLINE / 01  <span id=date></span></header>
+<h1>One earthquake, two reports?</h1>
+<p id=stats>Loading catalogues…</p>
+<main><svg viewBox="0 0 360 180" aria-label="Earthquake locations"><path fill="#294343"/><g/></svg><aside></aside></main>
+<section><label>MAX SEPARATION <input type=range min=5 max=150 value=80 step=5><output></output> · 60 s</label>
+<select aria-label="Match type"><option>All reports</option><option>Shared origin likely</option><option>Candidate</option><option>Unpaired</option><option>Ambiguous</option></select></section>
+<div id=list></div>
+<p>USGS M4.5+ weekly snapshot compared with up to 500 EMSC reports. Orange indicates likely shared attribution. Mint indicates other possible matches. Grey indicates no match under current limits. A match cannot establish independence.</p>
+<small>Land · Natural Earth / Event times UTC</small>
+<script type=module>
+import {compare} from './match.mjs'
+const $=s=>document.querySelector(s)
+const [data,land]=await Promise.all(['snapshot','land'].map(s=>fetch(s+'.json').then(r=>r.json())))
+$('#date').textContent='CAPTURED '+data.captured.slice(0,16).replace('T',' ')+' UTC'
+$('path').setAttribute('d',land.features.flatMap(f=>f.geometry.coordinates).map(r=>'M'+r.map(([x,y])=>[180+x,90-y]).join('L')+'Z').join(''))
+let selected
+function draw(){
+ const radius=+$('input').value
+ $('output').value=radius+' km'
+ const all=compare(data,radius)
+ const rows=all.filter(r=>$('select').selectedIndex===0||r.status===$('select').value)
+ $('#stats').textContent=rows.length+' of '+all.length+' events shown · '+rows.filter(r=>r.status==='Shared origin likely').length+' likely share an origin agency'
+ $('#list').replaceChildren()
+ $('g').replaceChildren()
+ $('aside').textContent='No matching reports'
+ if(!rows.some(r=>r.p.code===selected))selected=rows[0]?.p.code
+ for(const {p,xy:[x,y],options,status} of rows){
+ const active=p.code===selected
+ const button=document.createElement('button')
+ for(const v of ['M '+p.mag,p.place,status]){
+ const span=document.createElement('span');span.textContent=v;button.append(span)
+ }
+ $('#list').append(button)
+ const dot=document.createElementNS('http://www.w3.org/2000/svg','circle')
+ for(const [k,v] of Object.entries({cx:180+x,cy:90-y,r:active?3:p.mag/4,fill:active?'white':status.startsWith('Shared')?'#ffad63':options.length?'#98edc3':'#829698'}))dot.setAttribute(k,v)
+ $('g').append(dot)
+ dot.onclick=button.onclick=()=>{selected=p.code;draw()}
+ if(!active)continue
+ button.className='active'
+ const panel=$('aside');panel.replaceChildren()
+ function add(tag,value,url){
+ const el=document.createElement(tag);el.textContent=value
+ if(url&&url.startsWith('https://'))el.href=url
+ panel.append(el)
+ }
+ add('small',status.toUpperCase())
+ add('h2',p.place)
+ add('a','USGS ↗  / '+p.net+' · M '+p.mag+' '+p.magType,p.url)
+ add('p',new Date(p.time).toISOString())
+ for(const {q,km,seconds} of options){
+ add('a','EMSC ↗  / '+q.auth+' · M '+q.mag+' '+q.magtype,'https://www.seismicportal.eu/fdsnws/event/1/query?format=json&eventid='+encodeURIComponent(q.unid))
+ add('p',q.flynn_region+' · '+q.time)
+ add('b',km.toFixed(1)+' km apart · '+seconds.toFixed(1)+' s apart')
+ }
+ if(!options.length)add('p','Check catalogue coverage and magnitude thresholds before treating this as missing evidence.')
+ }
+}
+$('input').oninput=$('select').onchange=draw
+draw()
+</script>
